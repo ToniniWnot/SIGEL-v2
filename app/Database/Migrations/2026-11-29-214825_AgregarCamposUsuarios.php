@@ -12,15 +12,18 @@ class AgregarCamposUsuarios extends Migration
         $this->forge->addColumn('users', [
             'rol_id' => [
                 'type' => 'INT',
+                'null' => false,
             ],
             'nombre' => [
                 'type'       => 'VARCHAR',
                 'constraint' => 100,
+                'null'       => false,
             ],
             // Bloqueo por intentos fallidos
             'intentos_fallidos' => [
                 'type'    => 'INT',
                 'default' => 0,
+                'null'    => false,
             ],
             'bloqueado_hasta' => [
                 'type' => 'DATETIME',
