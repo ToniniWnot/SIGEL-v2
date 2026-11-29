@@ -25,7 +25,7 @@ use CodeIgniter\Shield\Authentication\Passwords\DictionaryValidator;
 use CodeIgniter\Shield\Authentication\Passwords\NothingPersonalValidator;
 use CodeIgniter\Shield\Authentication\Passwords\PwnedValidator;
 use CodeIgniter\Shield\Authentication\Passwords\ValidatorInterface;
-use CodeIgniter\Shield\Models\UserModel;
+use App\Models\UsuarioModel;
 
 class Auth extends ShieldAuth
 {
@@ -441,9 +441,9 @@ class Auth extends ShieldAuth
      * You can change it as long as they adhere to the
      * CodeIgniter\Shield\Models\UserModel.
      *
-     * @var class-string<UserModel>
+     * @var class-string<UsuarioModel>
      */
-    public string $userProvider = UserModel::class;
+    public string $userProvider = UsuarioModel::class;
 
     /**
      * Returns the URL that a user should be redirected
