@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\CategoriaModel;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
 
 class CategoriasController extends BaseController
 {
@@ -53,6 +55,49 @@ class CategoriasController extends BaseController
         model(CategoriaModel::class)->insert($this->validator->getValidated());
 
         return redirect()->route('categorias.index')->with('mensaje', 'Categoría creada.');
+    }
+
+        // Muestra el formulario con los datos actuales
+    public function editar(int $id): string
+    {
+        $categoria = $this->buscarOFallar($id);
+
+        return view('categorias/formulario', [
+            'titulo'    => 'Editar categoría',
+            'accion'    => url_to('categorias.actualizar', $id),
+            'categoria' => session('anterior') ?? $categoria,
+            'errores'   => session('errores') ?? [],
+        ]);
+    }
+
+    // Valida y guarda los cambios
+    public function actualizar(int $id): RedirectResponse
+    {
+        $this->buscarOFallar($id);
+        $datos = $this->datosFormulario();
+
+        // El id sale de la ruta, nunca del formulario
+        if (! $this->validateData($datos + ['id' => $id], 'categoria')) {
+            return redirect()->route('categorias.editar', [$id])
+                ->with('errores', $this->validator->getErrors())
+                ->with('anterior', $datos);
+        }
+
+        model(CategoriaModel::class)->update($id, $datos);
+
+        return redirect()->route('categorias.index')->with('mensaje', 'Categoría actualizada.');
+    }
+
+    // Responde 404 si no existe o está eliminada
+    private function buscarOFallar(int $id): array
+    {
+        $categoria = model(CategoriaModel::class)->find($id);
+
+        if ($categoria === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return $categoria;
     }
 
     // Toma solo los campos esperados y solo si son texto

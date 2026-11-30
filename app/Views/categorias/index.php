@@ -22,11 +22,15 @@
         <tr>
             <th>Nombre</th>
             <th>Días máximos</th>
+            <th>Acciones</th>
+
         </tr>
         <?php foreach ($categorias as $categoria): ?>
             <tr>
                 <td><?= esc($categoria['nombre']) ?></td>
                 <td><?= esc($categoria['dias_max_prestamo']) ?></td>
+                <td><a href="<?= url_to('categorias.editar', $categoria['id']) ?>">Editar</a></td>
+                
             </tr>
         <?php endforeach ?>
     </table>
