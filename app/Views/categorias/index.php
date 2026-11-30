@@ -11,6 +11,10 @@
         <p><?= esc(session()->getFlashdata('mensaje')) ?></p>
     <?php endif ?>
 
+    <?php if (session()->getFlashdata('error')): ?>
+        <p><?= esc(session()->getFlashdata('error')) ?></p>
+    <?php endif ?>
+
     <p><a href="<?= url_to('categorias.nueva') ?>">Nueva categoría</a></p>
 
     <form method="get" action="<?= url_to('categorias.index') ?>">
@@ -25,12 +29,19 @@
             <th>Acciones</th>
 
         </tr>
+        
         <?php foreach ($categorias as $categoria): ?>
             <tr>
                 <td><?= esc($categoria['nombre']) ?></td>
                 <td><?= esc($categoria['dias_max_prestamo']) ?></td>
-                <td><a href="<?= url_to('categorias.editar', $categoria['id']) ?>">Editar</a></td>
-                
+                <td>
+                    <a href="<?= url_to('categorias.editar', $categoria['id']) ?>">Editar</a>
+                    <form method="post" action="<?= url_to('categorias.eliminar', $categoria['id']) ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit">Eliminar</button>
+                    </form>
+                </td>
+
             </tr>
         <?php endforeach ?>
     </table>

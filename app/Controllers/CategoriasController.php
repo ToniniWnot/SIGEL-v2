@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\CategoriaModel;
+use App\Services\CategoriaService;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -57,7 +58,19 @@ class CategoriasController extends BaseController
         return redirect()->route('categorias.index')->with('mensaje', 'Categoría creada.');
     }
 
-        // Muestra el formulario con los datos actuales
+    // El servicio decide si se puede eliminar
+    public function eliminar(int $id): RedirectResponse
+    {
+        $error = (new CategoriaService())->eliminar($id);
+
+        if ($error !== null) {
+            return redirect()->route('categorias.index')->with('error', $error);
+        }
+
+        return redirect()->route('categorias.index')->with('mensaje', 'Categoría eliminada.');
+    }
+
+    // Muestra el formulario con los datos actuales
     public function editar(int $id): string
     {
         $categoria = $this->buscarOFallar($id);
