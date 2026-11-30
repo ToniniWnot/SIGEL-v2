@@ -7,6 +7,12 @@
 <body>
     <h1>Categorías</h1>
 
+    <?php if (session()->getFlashdata('mensaje')): ?>
+        <p><?= esc(session()->getFlashdata('mensaje')) ?></p>
+    <?php endif ?>
+
+    <p><a href="<?= url_to('categorias.nueva') ?>">Nueva categoría</a></p>
+
     <form method="get" action="<?= url_to('categorias.index') ?>">
         <input type="search" name="buscar" value="<?= esc($buscar) ?>" placeholder="Nombre">
         <button type="submit">Buscar</button>
