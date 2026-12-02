@@ -20,5 +20,9 @@ $routes->post('equipos', 'EquiposController::crear', ['as' => 'equipos.crear']);
 $routes->get('equipos/([0-9]{1,9})/editar', 'EquiposController::editar/$1', ['as' => 'equipos.editar']);
 $routes->post('equipos/([0-9]{1,9})', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
 $routes->post('equipos/([0-9]{1,9})/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
+$routes->get('equipos/([0-9]{1,9})/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes']);
+$routes->post('equipos/([0-9]{1,9})/imagenes', 'EquipoImagenesController::subir/$1', ['as' => 'equipos.imagenes.subir']);
+$routes->get('imagenes/([0-9]{1,9})', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver']);
+$routes->post('imagenes/([0-9]{1,9})/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
 
 service('auth')->routes($routes);

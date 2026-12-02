@@ -47,6 +47,7 @@
                 <td><?= esc($equipo['estado']) ?></td>
                 <td>
                     <a href="<?= url_to('equipos.editar', $equipo['id']) ?>">Editar</a>
+                    <a href="<?= url_to('equipos.imagenes', $equipo['id']) ?>">Imágenes</a>
                     <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>">
                         <?= csrf_field() ?>
                         <button type="submit">Eliminar</button>
