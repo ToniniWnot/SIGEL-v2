@@ -7,6 +7,7 @@ use App\Models\CategoriaModel;
 use App\Models\ProveedorModel;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use App\Services\EquipoService;
 
 class EquiposController extends BaseController
 {
@@ -64,7 +65,7 @@ class EquiposController extends BaseController
         ]);
     }
 
-        // Recibe el formulario, valida y guarda
+    // Recibe el formulario, valida y guarda
     public function crear(): RedirectResponse
     {
         $datos = $this->datosFormulario();
@@ -164,6 +165,18 @@ class EquiposController extends BaseController
         model(EquipoModel::class)->update($id, $datos);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo actualizado.');
+    }
+
+    // El servicio decide si se puede eliminar
+    public function eliminar(int $id): RedirectResponse
+    {
+        $error = (new EquipoService())->eliminar($id);
+
+        if ($error !== null) {
+            return redirect()->route('equipos.index')->with('error', $error);
+        }
+
+        return redirect()->route('equipos.index')->with('mensaje', 'Equipo eliminado.');
     }
 
     // Responde 404 si no existe o está eliminado

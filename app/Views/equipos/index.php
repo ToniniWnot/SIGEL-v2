@@ -47,6 +47,10 @@
                 <td><?= esc($equipo['estado']) ?></td>
                 <td>
                     <a href="<?= url_to('equipos.editar', $equipo['id']) ?>">Editar</a>
+                    <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>">
+                        <?= csrf_field() ?>
+                        <button type="submit">Eliminar</button>
+                    </form>
                 </td>
             </tr>
         <?php endforeach ?>
