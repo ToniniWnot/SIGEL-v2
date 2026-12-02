@@ -6,6 +6,7 @@ use App\Models\EquipoModel;
 use App\Models\CategoriaModel;
 use App\Models\ProveedorModel;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class EquiposController extends BaseController
 {
@@ -42,20 +43,28 @@ class EquiposController extends BaseController
     // Muestra el formulario vacío
     public function nuevo(): string
     {
+        $vacio = [
+            'codigo' => '', 'nombre' => '', 'categoria_id' => '', 'proveedor_id' => '', 'estado' => 'disponible',
+        ];
+
+        return $this->vistaFormulario('Nuevo equipo', url_to('equipos.crear'), $vacio);
+    }
+
+    // Arma el formulario de crear y de editar
+    private function vistaFormulario(string $titulo, string $accion, array $equipo): string
+    {
         return view('equipos/formulario', [
-            'titulo'      => 'Nuevo equipo',
-            'accion'      => url_to('equipos.crear'),
+            'titulo'      => $titulo,
+            'accion'      => $accion,
             // Si hubo errores, vuelve lo que se había escrito
-            'equipo'      => session('anterior') ?? [
-                'codigo' => '', 'nombre' => '', 'categoria_id' => '', 'proveedor_id' => '', 'estado' => 'disponible',
-            ],
+            'equipo'      => session('anterior') ?? $equipo,
             'errores'     => session('errores') ?? [],
             'categorias'  => model(CategoriaModel::class)->orderBy('nombre')->findAll(),
             'proveedores' => model(ProveedorModel::class)->orderBy('nombre')->findAll(),
         ]);
     }
 
-    // Recibe el formulario, valida y guarda
+        // Recibe el formulario, valida y guarda
     public function crear(): RedirectResponse
     {
         $datos = $this->datosFormulario();
@@ -123,5 +132,49 @@ class EquiposController extends BaseController
         }
 
         return '';
+    }
+
+    // Muestra el formulario con los datos actuales
+    public function editar(int $id): string
+    {
+        $equipo = $this->buscarOFallar($id);
+
+        return $this->vistaFormulario('Editar equipo', url_to('equipos.actualizar', $id), $equipo);
+    }
+
+    // Valida y guarda los cambios
+    public function actualizar(int $id): RedirectResponse
+    {
+        $this->buscarOFallar($id);
+        $datos = $this->datosFormulario();
+
+        // El id sale de la ruta, nunca del formulario
+        if (! $this->validateData($datos + ['id' => $id], 'equipo')) {
+            $errores = $this->validator->getErrors();
+        } else {
+            $errores = $this->erroresDeRelaciones($datos);
+        }
+
+        if ($errores !== []) {
+            return redirect()->route('equipos.editar', [$id])
+                ->with('errores', $errores)
+                ->with('anterior', $datos);
+        }
+
+        model(EquipoModel::class)->update($id, $datos);
+
+        return redirect()->route('equipos.index')->with('mensaje', 'Equipo actualizado.');
+    }
+
+    // Responde 404 si no existe o está eliminado
+    private function buscarOFallar(int $id): array
+    {
+        $equipo = model(EquipoModel::class)->find($id);
+
+        if ($equipo === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return $equipo;
     }
 }

@@ -29,6 +29,7 @@
             <th>Categoría</th>
             <th>Proveedor</th>
             <th>Estado</th>
+            <th>Acciones</th>
         </tr>
 
         <?php foreach ($equipos as $equipo): ?>
@@ -44,6 +45,9 @@
                     <?php endif ?>
                 </td>
                 <td><?= esc($equipo['estado']) ?></td>
+                <td>
+                    <a href="<?= url_to('equipos.editar', $equipo['id']) ?>">Editar</a>
+                </td>
             </tr>
         <?php endforeach ?>
     </table>
