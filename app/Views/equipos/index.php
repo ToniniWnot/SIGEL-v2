@@ -7,6 +7,8 @@
 <body>
     <h1>Equipos</h1>
 
+    <p><a href="<?= url_to('equipos.nuevo') ?>">Nuevo equipo</a></p>
+
     <?php if (session()->getFlashdata('mensaje')): ?>
         <p><?= esc(session()->getFlashdata('mensaje')) ?></p>
     <?php endif ?>

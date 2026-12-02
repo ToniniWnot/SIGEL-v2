@@ -15,5 +15,7 @@ $routes->post('categorias/([0-9]{1,9})/eliminar', 'CategoriasController::elimina
 
 //Rutas para equipos
 $routes->get('equipos', 'EquiposController::index', ['as' => 'equipos.index']);
+$routes->get('equipos/nuevo', 'EquiposController::nuevo', ['as' => 'equipos.nuevo']);
+$routes->post('equipos', 'EquiposController::crear', ['as' => 'equipos.crear']);
 
 service('auth')->routes($routes);
