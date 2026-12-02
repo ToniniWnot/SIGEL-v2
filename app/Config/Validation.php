@@ -66,4 +66,51 @@ class Validation extends BaseConfig
             ],
         ],
     ];
+
+    // Equipos: crear y editar usan las mismas reglas
+    public array $equipo = [
+        // Solo viene al editar, hace falta para el {id} de is_unique
+        'id' => [
+            'rules' => 'permit_empty|is_natural_no_zero',
+        ],
+        'codigo' => [
+            'rules'  => 'required|min_length[2]|max_length[30]|regex_match[/^[A-Z0-9._-]+$/]|is_unique[equipos.codigo,id,{id}]',
+            'errors' => [
+                'required'    => 'El código es obligatorio.',
+                'min_length'  => 'El código debe tener al menos 2 caracteres.',
+                'max_length'  => 'El código no puede pasar de 30 caracteres.',
+                'regex_match' => 'El código solo puede tener letras, números, punto, guion y guion bajo.',
+                'is_unique'   => 'Ya existe un equipo con ese código (puede estar eliminado).',
+            ],
+        ],
+        'nombre' => [
+            'rules'  => 'required|min_length[2]|max_length[100]',
+            'errors' => [
+                'required'   => 'El nombre es obligatorio.',
+                'min_length' => 'El nombre debe tener al menos 2 caracteres.',
+                'max_length' => 'El nombre no puede pasar de 100 caracteres.',
+            ],
+        ],
+        'categoria_id' => [
+            'rules'  => 'required|is_natural_no_zero',
+            'errors' => [
+                'required'           => 'Debes elegir una categoría.',
+                'is_natural_no_zero' => 'La categoría no es válida.',
+            ],
+        ],
+        // Opcional: un equipo puede no tener proveedor
+        'proveedor_id' => [
+            'rules'  => 'permit_empty|is_natural_no_zero',
+            'errors' => [
+                'is_natural_no_zero' => 'El proveedor no es válido.',
+            ],
+        ],
+        'estado' => [
+            'rules'  => 'required|in_list[disponible,mantenimiento,danado]',
+            'errors' => [
+                'required' => 'El estado es obligatorio.',
+                'in_list'  => 'El estado debe ser disponible, mantenimiento o danado.',
+            ],
+        ],
+    ];
 }
