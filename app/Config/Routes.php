@@ -13,4 +13,7 @@ $routes->get('categorias/([0-9]{1,9})/editar', 'CategoriasController::editar/$1'
 $routes->post('categorias/([0-9]{1,9})', 'CategoriasController::actualizar/$1', ['as' => 'categorias.actualizar']);
 $routes->post('categorias/([0-9]{1,9})/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
 
+//Rutas para equipos
+$routes->get('equipos', 'EquiposController::index', ['as' => 'equipos.index']);
+
 service('auth')->routes($routes);
