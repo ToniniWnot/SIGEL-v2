@@ -6,14 +6,12 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'Home::index');
 
 //Rutas para categorías
-$routes->group('categorias', ['filter' => 'rol:administrador'], static function ($routes) {
-    $routes->get('/', 'CategoriasController::index', ['as' => 'categorias.index']);
-    $routes->get('nueva', 'CategoriasController::nueva', ['as' => 'categorias.nueva']);
-    $routes->post('/', 'CategoriasController::crear', ['as' => 'categorias.crear']);
-    $routes->get('(:num)/editar', 'CategoriasController::editar/$1', ['as' => 'categorias.editar']);
-    $routes->post('(:num)', 'CategoriasController::actualizar/$1', ['as' => 'categorias.actualizar']);
-    $routes->post('(:num)/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
-});
+$routes->get('categorias', 'CategoriasController::index', ['as' => 'categorias.index']);
+$routes->get('categorias/nueva', 'CategoriasController::nueva', ['as' => 'categorias.nueva']);
+$routes->post('categorias', 'CategoriasController::crear', ['as' => 'categorias.crear']);
+$routes->get('categorias/([0-9]{1,9})/editar', 'CategoriasController::editar/$1', ['as' => 'categorias.editar']);
+$routes->post('categorias/([0-9]{1,9})', 'CategoriasController::actualizar/$1', ['as' => 'categorias.actualizar']);
+$routes->post('categorias/([0-9]{1,9})/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
 
 //Rutas para equipos
 $routes->group('equipos', ['filter' => 'rol:administrador'], static function ($routes) {
@@ -24,3 +22,5 @@ $routes->group('equipos', ['filter' => 'rol:administrador'], static function ($r
     $routes->post('(:num)', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
     $routes->post('(:num)/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
 });
+
+service('auth')->routes($routes);
