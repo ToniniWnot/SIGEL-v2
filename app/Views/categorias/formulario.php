@@ -1,4 +1,4 @@
-<?= $this->extend('layouts/principal') ?>
+<?= $this->extend('layouts/main') ?>
 
 <?= $this->section('contenido') ?>
     <h1><?= esc($titulo) ?></h1>
