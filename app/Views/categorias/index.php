@@ -1,19 +1,7 @@
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <title>Categorías</title>
-</head>
-<body>
+<?= $this->extend('layouts/principal') ?>
+
+<?= $this->section('contenido') ?>
     <h1>Categorías</h1>
-
-    <?php if (session()->getFlashdata('mensaje')): ?>
-        <p><?= esc(session()->getFlashdata('mensaje')) ?></p>
-    <?php endif ?>
-
-    <?php if (session()->getFlashdata('error')): ?>
-        <p><?= esc(session()->getFlashdata('error')) ?></p>
-    <?php endif ?>
 
     <p><a href="<?= url_to('categorias.nueva') ?>">Nueva categoría</a></p>
 
@@ -27,9 +15,8 @@
             <th>Nombre</th>
             <th>Días máximos</th>
             <th>Acciones</th>
-
         </tr>
-        
+
         <?php foreach ($categorias as $categoria): ?>
             <tr>
                 <td><?= esc($categoria['nombre']) ?></td>
@@ -41,7 +28,6 @@
                         <button type="submit">Eliminar</button>
                     </form>
                 </td>
-
             </tr>
         <?php endforeach ?>
     </table>
@@ -51,5 +37,4 @@
     <?php endif ?>
 
     <?= $paginador->links() ?>
-</body>
-</html>
+<?= $this->endSection() ?>
