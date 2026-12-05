@@ -1,19 +1,7 @@
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <title>Imágenes del equipo</title>
-</head>
-<body>
+<?= $this->extend('layouts/principal') ?>
+
+<?= $this->section('contenido') ?>
     <h1>Imágenes de <?= esc($equipo['codigo']) ?> (<?= esc($equipo['nombre']) ?>)</h1>
-
-    <?php if (session()->getFlashdata('mensaje')): ?>
-        <p><?= esc(session()->getFlashdata('mensaje')) ?></p>
-    <?php endif ?>
-
-    <?php if (session()->getFlashdata('error')): ?>
-        <p><?= esc(session()->getFlashdata('error')) ?></p>
-    <?php endif ?>
 
     <?php foreach ($errores as $error): ?>
         <p><?= esc($error) ?></p>
@@ -39,5 +27,4 @@
     </form>
 
     <p><a href="<?= url_to('equipos.index') ?>">Volver</a></p>
-</body>
-</html>
+<?= $this->endSection() ?>
