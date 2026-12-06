@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use CodeIgniter\Shield\Models\UserModel as ShieldUserModel;
+use CodeIgniter\Shield\Entities\User;
 
 class UsuarioModel extends ShieldUserModel
 {
@@ -40,5 +41,23 @@ class UsuarioModel extends ShieldUserModel
         }
 
         return $this->orderBy('users.nombre')->orderBy('users.id')->paginate(10);
+    }
+
+    // Crea el usuario. Shield guarda el correo y la contraseña en auth_identities
+    public function crearUsuario(array $datos): void
+    {
+        $usuario = new User([
+            'nombre' => $datos['nombre'],
+            'rol_id' => $datos['rol_id'],
+            'email'  => $datos['email'],
+            'active' => $datos['activo'],
+        ]);
+
+        // Los profesores no llevan contraseña, así que llega vacía
+        if ($datos['password'] !== '') {
+            $usuario->setPassword($datos['password']);
+        }
+
+        $this->save($usuario);
     }
 }
