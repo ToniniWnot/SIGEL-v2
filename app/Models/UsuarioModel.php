@@ -97,4 +97,32 @@ class UsuarioModel extends ShieldUserModel
             model(RememberModel::class)->purgeRememberTokens($usuario);
         }
     }
+
+    // Los datos del usuario para llenar el formulario de editar, o null si no existe
+    public function paraFormulario(int $id): ?array
+    {
+        $usuario = $this->findById($id);
+
+        if ($usuario === null) {
+            return null;
+        }
+
+        return [
+            'id'     => $usuario->id,
+            'nombre' => $usuario->nombre,
+            'email'  => $usuario->email,
+            'rol_id' => $usuario->rol_id,
+            'activo' => (int) $usuario->active,
+        ];
+    }
+
+    // Elimina el usuario (borrado lógico) y sus cookies de "Recordarme"
+    public function eliminarUsuario(int $id): void
+    {
+        $usuario = $this->findById($id);
+
+        $this->delete($id);
+
+        model(RememberModel::class)->purgeRememberTokens($usuario);
+    }
 }
