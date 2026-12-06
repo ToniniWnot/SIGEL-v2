@@ -19,12 +19,8 @@ class CategoriasController extends BaseController
 
         $modelo = model(CategoriaModel::class);
 
-        if ($buscar !== '') {
-            $modelo->like('nombre', $buscar);
-        }
-
         return view('categorias/index', [
-            'categorias' => $modelo->orderBy('nombre')->paginate(10),
+            'categorias' => $modelo->buscar($buscar),
             'paginador'  => $modelo->pager,
             'buscar'     => $buscar,
         ]);
