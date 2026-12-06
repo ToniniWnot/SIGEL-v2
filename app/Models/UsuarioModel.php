@@ -6,6 +6,7 @@ namespace App\Models;
 
 use CodeIgniter\Shield\Models\UserModel as ShieldUserModel;
 use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Models\RememberModel;
 
 class UsuarioModel extends ShieldUserModel
 {
@@ -59,5 +60,41 @@ class UsuarioModel extends ShieldUserModel
         }
 
         $this->save($usuario);
+    }
+
+    // Actualiza el usuario. Si la contraseña viene vacía, se deja la que tenía
+    public function actualizarUsuario(int $id, array $datos, bool $esProfesor): void
+    {
+        $usuario = $this->findById($id);
+
+        $usuario->nombre = $datos['nombre'];
+        $usuario->rol_id = $datos['rol_id'];
+        $usuario->email  = $datos['email'];
+        $usuario->active = $datos['activo'];
+
+        // Si cambia la contraseña, las cookies de "Recordarme" viejas ya no sirven
+        $cambiaClave = false;
+
+        if ($esProfesor) {
+            // Un profesor no lleva contraseña
+            $cambiaClave = true;
+        } elseif ($datos['password'] !== '') {
+            $usuario->setPassword($datos['password']);
+            $cambiaClave = true;
+        }
+
+        $this->save($usuario);
+
+        // Al volverse profesor, se borra la contraseña que tuviera
+        if ($esProfesor) {
+            $this->db->table('auth_identities')
+                ->where('user_id', $id)
+                ->where('type', 'email_password')
+                ->update(['secret2' => null]);
+        }
+
+        if ($cambiaClave) {
+            model(RememberModel::class)->purgeRememberTokens($usuario);
+        }
     }
 }
