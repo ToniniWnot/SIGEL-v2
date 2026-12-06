@@ -57,7 +57,7 @@ class PrestamoModel extends Model
             ->find($id);
     }
 
-    // Los equipos de un préstamo con los que se anotó al devolverlos
+    // Los equipos de un préstamo con lo que se anotó al devolverlos
     public function equiposDe(int $id): array
     {
         return $this->db->table('prestamo_detalle')
@@ -67,5 +67,18 @@ class PrestamoModel extends Model
             ->orderBy('equipos.codigo')
             ->get()
             ->getResultArray();
+    }
+
+    // Lee el estado de un préstamo y bloquea la fila hasta que termine la transacción
+    public function estadoBloqueado(int $id): ?string {
+        $fila = $this->db->query('SELECT estado FROM prestamos WHERE id = ? FOR UPDATE', [$id])->getRowArray();
+
+        return $fila ? $fila['estado'] : null;
+    }
+
+    // Cambia el estado de un préstamo, solo llama PrestamoService
+    public function cambiarEstado(int $id, string $estado): void
+    {
+        $this->builder()->where('id', $id)->update(['estado' => $estado]);
     }
 }
