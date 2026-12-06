@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\UsuarioModel;
 use App\Models\RolModel;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class UsuariosController extends BaseController
 {
@@ -111,5 +112,59 @@ class UsuariosController extends BaseController
         }
 
         return '';
+    }
+
+    // Muestra el formulario con los datos actuales
+    public function editar(int $id): string
+    {
+        $usuario = $this->buscarOFallar($id);
+
+        return $this->vistaFormulario('Editar usuario', url_to('usuarios.actualizar', $id), $usuario);
+    }
+
+    // Valida y guarda los cambios
+    public function actualizar(int $id): RedirectResponse
+    {
+        $actual = $this->buscarOFallar($id);
+        $datos  = $this->datosFormulario();
+
+        // Un administrador no puede desactivarse ni cambiarse el rol a sí mismo
+        $esElMismo   = $id === (int) auth()->id();
+        $cambiaRol   = (int) $datos['rol_id'] !== (int) $actual['rol_id'];
+        $sinActivar  = $datos['activo'] !== '1';
+
+        if ($esElMismo && ($cambiaRol || $sinActivar)) {
+            return redirect()->route('usuarios.editar', [$id])
+                ->with('error', 'No puedes desactivarte ni cambiarte el rol a ti mismo.');
+        }
+
+        // Los profesores no llevan contraseña, aunque escriban una
+        $esProfesor = model(RolModel::class)->esProfesor((int) $datos['rol_id']);
+        if ($esProfesor) {
+            $datos['password'] = '';
+        }
+
+        // El id sale de la ruta, nunca del formulario
+        if (! $this->validateData($datos + ['id' => $id], 'usuario')) {
+            return redirect()->route('usuarios.editar', [$id])
+                ->with('errores', $this->validator->getErrors())
+                ->with('anterior', $this->sinClave($datos));
+        }
+
+        model(UsuarioModel::class)->actualizarUsuario($id, $datos, $esProfesor);
+
+        return redirect()->route('usuarios.index')->with('mensaje', 'Usuario actualizado.');
+    }
+
+    // Responde 404 si no existe o está eliminado
+    private function buscarOFallar(int $id): array
+    {
+        $usuario = model(UsuarioModel::class)->paraFormulario($id);
+
+        if ($usuario === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return $usuario;
     }
 }
