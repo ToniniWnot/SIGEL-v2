@@ -81,4 +81,30 @@ class PrestamoModel extends Model
     {
         $this->builder()->where('id', $id)->update(['estado' => $estado]);
     }
+
+    // Indica si alguno de los equipos ya está en otro préstamo activo en esas fechas
+    public function hayTraslape(array $equipoIds, string $inicio, string $fin): bool
+    {
+        $total = $this->db->table('prestamo_detalle')
+            ->join('prestamos', 'prestamos.id = prestamo_detalle.prestamo_id')
+            ->whereIn('prestamo_detalle.equipo_id', $equipoIds)
+            ->whereIn('prestamos.estado', ['solicitado', 'aprobado', 'entregado'])
+            ->where('prestamos.fecha_inicio <', $fin)
+            ->where('prestamos.fecha_fin >', $inicio)
+            ->countAllResults();
+
+        return $total > 0;
+    }
+
+    // Guarda los equipos de un préstamo recién creado
+    public function agregarEquipos(int $prestamoId, array $equipoIds): void
+    {
+        $filas = [];
+
+        foreach ($equipoIds as $equipoId) {
+            $filas[] = ['prestamo_id' => $prestamoId, 'equipo_id' => $equipoId];
+        }
+
+        $this->db->table('prestamo_detalle')->insertBatch($filas);
+    }
 }
