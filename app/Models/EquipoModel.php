@@ -16,4 +16,36 @@ class EquipoModel extends Model
     //Borrado lógico
     protected $useSoftDeletes = true;
     protected $deletedField   = 'eliminado_en';
+
+    //Lista de equipos con categoria y proveedor, paginacion (10)
+    public function conCategoria(string $texto): array
+    {
+        // Un solo join trae categoría y proveedor, así no se hace una consulta por equipo
+        $this->select('equipos.*, categorias.nombre AS categoria, proveedores.nombre AS proveedor');
+        $this->join('categorias', 'categorias.id = equipos.categoria_id');
+        $this->join('proveedores', 'proveedores.id = equipos.proveedor_id', 'left');
+
+        // Busca por código, nombre o categoría
+        if ($texto !== '') {
+            $this->groupStart()
+                ->like('equipos.codigo', $texto)
+                ->orLike('equipos.nombre', $texto)
+                ->orLike('categorias.nombre', $texto)
+                ->groupEnd();
+        }
+
+        return $this->orderBy('equipos.codigo')->paginate(10);
+    }
+
+    // Dice si el equipo está en un préstamo que todavía no termina
+    public function estaEnPrestamo(int $id): bool
+    {
+        $total = $this->db->table('prestamo_detalle')
+            ->join('prestamos', 'prestamos.id = prestamo_detalle.prestamo_id')
+            ->where('prestamo_detalle.equipo_id', $id)
+            ->whereNotIn('prestamos.estado', ['devuelto', 'cancelado'])
+            ->countAllResults();
+
+        return $total > 0;
+    }
 }
