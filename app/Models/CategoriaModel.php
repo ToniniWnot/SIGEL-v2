@@ -31,4 +31,10 @@ class CategoriaModel extends Model
         $total = model(EquipoModel::class)-> where('categoria_id', $id)->countAllResults();
         return $total > 0;
     }
+
+    // Las categorías activas ordenadas por nombre, para el select del formulario
+    public function ordenadas(): array
+    {
+        return $this->orderBy('nombre')->findAll();
+    }
 }
