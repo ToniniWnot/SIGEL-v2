@@ -7,7 +7,6 @@ use App\Models\CategoriaModel;
 use App\Models\ProveedorModel;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
-use App\Services\EquipoService;
 
 class EquiposController extends BaseController
 {
@@ -153,14 +152,20 @@ class EquiposController extends BaseController
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo actualizado.');
     }
 
-    // El servicio decide si se puede eliminar
+    // Elimina el equipo si no está en un préstamo sin terminar
     public function eliminar(int $id): RedirectResponse
     {
-        $error = (new EquipoService())->eliminar($id);
+        // Responde 404 si no existe o ya está eliminado
+        $this->buscarOFallar($id);
 
-        if ($error !== null) {
-            return redirect()->route('equipos.index')->with('error', $error);
+        $modelo = model(EquipoModel::class);
+
+        if ($modelo->estaEnPrestamo($id)) {
+            return redirect()->route('equipos.index')
+                ->with('error', 'No se puede eliminar: el equipo está en un préstamo sin terminar.');
         }
+
+        $modelo->delete($id);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo eliminado.');
     }
