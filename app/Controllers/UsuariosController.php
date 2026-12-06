@@ -22,6 +22,7 @@ class UsuariosController extends BaseController
             'usuarios'  => $modelo->buscar($buscar),
             'paginador' => $modelo->pager,
             'buscar'    => $buscar,
+            'miId'      => (int) auth()->id(),
         ]);
     }
 
