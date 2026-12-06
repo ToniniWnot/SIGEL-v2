@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\UsuarioModel;
 use App\Models\RolModel;
+use CodeIgniter\HTTP\RedirectResponse;
 
 class UsuariosController extends BaseController
 {
@@ -42,6 +43,38 @@ class UsuariosController extends BaseController
             'errores' => session('errores') ?? [],
             'roles'   => model(RolModel::class)->ordenados(),
         ]);
+    }
+    
+    // Recibe el formulario, valida y guarda
+    public function crear(): RedirectResponse
+    {
+        $datos = $this->datosFormulario();
+
+        if (model(RolModel::class)->esProfesor((int) $datos['rol_id'])) {
+            // Los profesores no llevan contraseña, aunque escriban una
+            $datos['password'] = '';
+        } else {
+            // Para los demás roles la contraseña es obligatoria al crear
+            $datos['pide_clave'] = '1';
+        }
+
+        if (! $this->validateData($datos, 'usuario')) {
+            return redirect()->route('usuarios.nuevo')
+                ->with('errores', $this->validator->getErrors())
+                ->with('anterior', $this->sinClave($datos));
+        }
+
+        model(UsuarioModel::class)->crearUsuario($datos);
+
+        return redirect()->route('usuarios.index')->with('mensaje', 'Usuario creado.');
+    }
+
+    // Lo que se muestra de nuevo en el formulario: nunca la contraseña
+    private function sinClave(array $datos): array
+    {
+        unset($datos['password'], $datos['pide_clave']);
+
+        return $datos;
     }
 
     // Toma solo los campos esperados y solo si son texto
