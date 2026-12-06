@@ -92,17 +92,19 @@ class Validation extends BaseConfig
             ],
         ],
         'categoria_id' => [
-            'rules'  => 'required|is_natural_no_zero',
+            'rules'  => 'required|is_natural_no_zero|is_not_unique[categorias.id]',
             'errors' => [
                 'required'           => 'Debes elegir una categoría.',
                 'is_natural_no_zero' => 'La categoría no es válida.',
+                'is_not_unique'      => 'La categoría no existe.',
             ],
         ],
         // Opcional: un equipo puede no tener proveedor
         'proveedor_id' => [
-            'rules'  => 'permit_empty|is_natural_no_zero',
+            'rules'  => 'permit_empty|is_natural_no_zero|is_not_unique[proveedores.id]',
             'errors' => [
                 'is_natural_no_zero' => 'El proveedor no es válido.',
+                'is_not_unique'      => 'El proveedor no existe.',
             ],
         ],
         'estado' => [
