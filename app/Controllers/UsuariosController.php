@@ -167,4 +167,21 @@ class UsuariosController extends BaseController
 
         return $usuario;
     }
+    
+    // Elimina el usuario, pero nunca la cuenta con la que se inició sesión
+    public function eliminar(int $id): RedirectResponse
+    {
+        // Responde 404 si no existe o ya está eliminado
+        $this->buscarOFallar($id);
+
+        // Un administrador no puede eliminar su propia cuenta
+        if ($id === (int) auth()->id()) {
+            return redirect()->route('usuarios.index')
+                ->with('error', 'No puedes eliminar tu propia cuenta.');
+        }
+
+        model(UsuarioModel::class)->eliminarUsuario($id);
+
+        return redirect()->route('usuarios.index')->with('mensaje', 'Usuario eliminado.');
+    }
 }
