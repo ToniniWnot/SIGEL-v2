@@ -21,6 +21,14 @@ $routes->group('equipos', ['filter' => 'rol:administrador'], static function ($r
     $routes->get('(:num)/editar', 'EquiposController::editar/$1', ['as' => 'equipos.editar']);
     $routes->post('(:num)', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
     $routes->post('(:num)/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
+    $routes->get('(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes']);
+    $routes->post('(:num)/imagenes', 'EquipoImagenesController::subir/$1', ['as' => 'equipos.imagenes.subir']);
+});
+
+//Rutas para imágenes de equipos
+$routes->group('imagenes', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver']);
+    $routes->post('(:num)/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
 });
 
 service('auth')->routes($routes);
