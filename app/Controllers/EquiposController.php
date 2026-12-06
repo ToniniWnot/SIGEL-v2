@@ -56,37 +56,14 @@ class EquiposController extends BaseController
         $datos = $this->datosFormulario();
 
         if (! $this->validateData($datos, 'equipo')) {
-            $errores = $this->validator->getErrors();
-        } else {
-            // El formato es válido, falta ver que la categoría y el proveedor existan
-            $errores = $this->erroresDeRelaciones($datos);
-        }
-
-        if ($errores !== []) {
             return redirect()->route('equipos.nuevo')
-                ->with('errores', $errores)
+                ->with('errores', $this->validator->getErrors())
                 ->with('anterior', $datos);
         }
 
         model(EquipoModel::class)->insert($datos);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo creado.');
-    }
-
-    // Revisa que la categoría y el proveedor existan y no estén eliminados
-    private function erroresDeRelaciones(array $datos): array
-    {
-        $errores = [];
-
-        if (model(CategoriaModel::class)->find($datos['categoria_id']) === null) {
-            $errores['categoria_id'] = 'La categoría no existe o está eliminada.';
-        }
-
-        if ($datos['proveedor_id'] !== null && model(ProveedorModel::class)->find($datos['proveedor_id']) === null) {
-            $errores['proveedor_id'] = 'El proveedor no existe o está eliminado.';
-        }
-
-        return $errores;
     }
 
     // Toma solo los campos esperados y solo si son texto
@@ -136,14 +113,8 @@ class EquiposController extends BaseController
 
         // El id sale de la ruta, nunca del formulario
         if (! $this->validateData($datos + ['id' => $id], 'equipo')) {
-            $errores = $this->validator->getErrors();
-        } else {
-            $errores = $this->erroresDeRelaciones($datos);
-        }
-
-        if ($errores !== []) {
             return redirect()->route('equipos.editar', [$id])
-                ->with('errores', $errores)
+                ->with('errores', $this->validator->getErrors())
                 ->with('anterior', $datos);
         }
 
