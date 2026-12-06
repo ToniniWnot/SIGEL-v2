@@ -7,7 +7,6 @@ use App\Models\CategoriaModel;
 use App\Models\ProveedorModel;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
-use App\Services\EquipoService;
 
 class EquiposController extends BaseController
 {
@@ -20,22 +19,8 @@ class EquiposController extends BaseController
 
         $modelo = model(EquipoModel::class);
 
-        // Un solo join trae categoría y proveedor, así no se hace una consulta por equipo
-        $modelo->select('equipos.*, categorias.nombre AS categoria, proveedores.nombre AS proveedor');
-        $modelo->join('categorias', 'categorias.id = equipos.categoria_id');
-        $modelo->join('proveedores', 'proveedores.id = equipos.proveedor_id', 'left');
-
-        // Busca por código, nombre o categoría
-        if ($buscar !== '') {
-            $modelo->groupStart()
-                ->like('equipos.codigo', $buscar)
-                ->orLike('equipos.nombre', $buscar)
-                ->orLike('categorias.nombre', $buscar)
-                ->groupEnd();
-        }
-
         return view('equipos/index', [
-            'equipos'   => $modelo->orderBy('equipos.codigo')->paginate(10),
+            'equipos'   => $modelo->conCategoria($buscar),
             'paginador' => $modelo->pager,
             'buscar'    => $buscar,
         ]);
@@ -60,8 +45,8 @@ class EquiposController extends BaseController
             // Si hubo errores, vuelve lo que se había escrito
             'equipo'      => session('anterior') ?? $equipo,
             'errores'     => session('errores') ?? [],
-            'categorias'  => model(CategoriaModel::class)->orderBy('nombre')->findAll(),
-            'proveedores' => model(ProveedorModel::class)->orderBy('nombre')->findAll(),
+            'categorias'  => model(CategoriaModel::class)->ordenadas(),
+            'proveedores' => model(ProveedorModel::class)->ordenados(),
         ]);
     }
 
@@ -71,37 +56,14 @@ class EquiposController extends BaseController
         $datos = $this->datosFormulario();
 
         if (! $this->validateData($datos, 'equipo')) {
-            $errores = $this->validator->getErrors();
-        } else {
-            // El formato es válido, falta ver que la categoría y el proveedor existan
-            $errores = $this->erroresDeRelaciones($datos);
-        }
-
-        if ($errores !== []) {
             return redirect()->route('equipos.nuevo')
-                ->with('errores', $errores)
+                ->with('errores', $this->validator->getErrors())
                 ->with('anterior', $datos);
         }
 
         model(EquipoModel::class)->insert($datos);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo creado.');
-    }
-
-    // Revisa que la categoría y el proveedor existan y no estén eliminados
-    private function erroresDeRelaciones(array $datos): array
-    {
-        $errores = [];
-
-        if (model(CategoriaModel::class)->find($datos['categoria_id']) === null) {
-            $errores['categoria_id'] = 'La categoría no existe o está eliminada.';
-        }
-
-        if ($datos['proveedor_id'] !== null && model(ProveedorModel::class)->find($datos['proveedor_id']) === null) {
-            $errores['proveedor_id'] = 'El proveedor no existe o está eliminado.';
-        }
-
-        return $errores;
     }
 
     // Toma solo los campos esperados y solo si son texto
@@ -151,14 +113,8 @@ class EquiposController extends BaseController
 
         // El id sale de la ruta, nunca del formulario
         if (! $this->validateData($datos + ['id' => $id], 'equipo')) {
-            $errores = $this->validator->getErrors();
-        } else {
-            $errores = $this->erroresDeRelaciones($datos);
-        }
-
-        if ($errores !== []) {
             return redirect()->route('equipos.editar', [$id])
-                ->with('errores', $errores)
+                ->with('errores', $this->validator->getErrors())
                 ->with('anterior', $datos);
         }
 
@@ -167,14 +123,20 @@ class EquiposController extends BaseController
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo actualizado.');
     }
 
-    // El servicio decide si se puede eliminar
+    // Elimina el equipo si no está en un préstamo sin terminar
     public function eliminar(int $id): RedirectResponse
     {
-        $error = (new EquipoService())->eliminar($id);
+        // Responde 404 si no existe o ya está eliminado
+        $this->buscarOFallar($id);
 
-        if ($error !== null) {
-            return redirect()->route('equipos.index')->with('error', $error);
+        $modelo = model(EquipoModel::class);
+
+        if ($modelo->estaEnPrestamo($id)) {
+            return redirect()->route('equipos.index')
+                ->with('error', 'No se puede eliminar: el equipo está en un préstamo sin terminar.');
         }
+
+        $modelo->delete($id);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo eliminado.');
     }

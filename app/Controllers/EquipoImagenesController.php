@@ -18,7 +18,7 @@ class EquipoImagenesController extends BaseController
 
         return view('equipos/imagenes', [
             'equipo'   => $equipo,
-            'imagenes' => model(EquipoImagenModel::class)->where('equipo_id', $equipoId)->findAll(),
+            'imagenes' => model(EquipoImagenModel::class)->deEquipo($equipoId),
             'errores'  => session('errores') ?? [],
         ]);
     }
