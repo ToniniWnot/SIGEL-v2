@@ -18,4 +18,35 @@ class PrestamoModel extends Model
         'fecha_inicio',
         'fecha_fin',
     ];
+
+    // Lista de préstamos con el nombre del profesor y sus equipos, 10 por página
+    public function lista(string $texto): array {
+        $this->select('prestamos.id, prestamos.estado, prestamos.fecha_inicio, prestamos.fecha_fin, users.nombre AS profesor');
+
+        $this->select("(SELECT GROUP_CONCAT(equipos.codigo ORDER BY equipos.codigo SEPARATOR ', ')
+                        FROM prestamo_detalle
+                        JOIN equipos ON equipos.id = prestamo_detalle.equipo_id
+                        WHERE prestamo_detalle.prestamo_id = prestamos.id) AS equipos", false);
+
+        $this->join('users', 'users.id = prestamos.usuario_id');
+
+        // Busca por profesor, estado o equipo
+        if ($texto !== '') {
+            $conEquipo = $this->db->table('prestamo_detalle')
+                ->select('prestamo_detalle.prestamo_id')
+                ->join('equipos', 'equipos.id = prestamo_detalle.equipo_id')
+                ->groupStart()
+                    ->like('equipos.codigo', $texto)
+                    ->orLike('equipos.nombre', $texto)
+                ->groupEnd();
+
+            $this->groupStart()
+                ->like('users.nombre', $texto)
+                ->orLike('prestamos.estado', $texto)
+                ->orWhereIn('prestamos.id', $conEquipo)
+                ->groupEnd();
+        }
+
+        return $this->orderBy('prestamos.id', 'DESC')->paginate(10);
+    }
 }
