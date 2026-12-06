@@ -16,4 +16,10 @@ class ProveedorModel extends Model
     //Borrado lógico
     protected $useSoftDeletes = true;
     protected $deletedField   = 'eliminado_en';
+
+    // Los proveedores activos ordenados por nombre, para el select del formulario
+    public function ordenados(): array
+    {
+        return $this->orderBy('nombre')->findAll();
+    }
 }
