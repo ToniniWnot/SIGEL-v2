@@ -129,4 +129,53 @@ class Validation extends BaseConfig
             ],
         ],
     ];
+
+    // Usuarios: crear y editar usan las mismas reglas
+    public array $usuario = [
+        // Solo viene al editar, hace falta para el {id} de is_unique
+        'id' => [
+            'rules' => 'permit_empty|is_natural_no_zero',
+        ],
+        'nombre' => [
+            'rules'  => 'required|min_length[2]|max_length[100]',
+            'errors' => [
+                'required'   => 'El nombre es obligatorio.',
+                'min_length' => 'El nombre debe tener al menos 2 caracteres.',
+                'max_length' => 'El nombre no puede pasar de 100 caracteres.',
+            ],
+        ],
+        // El correo vive en auth_identities.secret, no en users
+        'email' => [
+            'rules'  => 'required|valid_email|max_length[150]|is_unique[auth_identities.secret,user_id,{id}]',
+            'errors' => [
+                'required'    => 'El correo es obligatorio.',
+                'valid_email' => 'El correo no tiene un formato válido.',
+                'max_length'  => 'El correo no puede pasar de 150 caracteres.',
+                'is_unique'   => 'Ya existe un usuario con ese correo (puede estar eliminado).',
+            ],
+        ],
+        'rol_id' => [
+            'rules'  => 'required|is_natural_no_zero|is_not_unique[roles.id]',
+            'errors' => [
+                'required'           => 'Debes elegir un rol.',
+                'is_natural_no_zero' => 'El rol no es válido.',
+                'is_not_unique'      => 'El rol no existe.',
+            ],
+        ],
+        // Obligatoria solo si el controlador manda pide_clave (usuario nuevo que no es profesor)
+        'password' => [
+            'rules'  => 'permit_empty|required_with[pide_clave]|min_length[8]|max_length[72]',
+            'errors' => [
+                'required_with' => 'La contraseña es obligatoria para este rol.',
+                'min_length'    => 'La contraseña debe tener al menos 8 caracteres.',
+                'max_length'    => 'La contraseña no puede pasar de 72 caracteres.',
+            ],
+        ],
+        'activo' => [
+            'rules'  => 'in_list[0,1]',
+            'errors' => [
+                'in_list' => 'El valor de activo no es válido.',
+            ],
+        ],
+    ];
 }
