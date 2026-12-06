@@ -21,4 +21,24 @@ class UsuarioModel extends ShieldUserModel
             'bloqueado_hasta',
         ];
     }
+
+    //Lista usuarios con rol y correo, paginacion (10)
+    public function buscar(string $texto): array {
+
+    // El correo está en auth_identities y el nombre del rol en roles
+        $this->asArray()
+            ->select('users.id, users.nombre, users.active, roles.nombre AS rol, auth_identities.secret AS email')
+            ->join('roles', 'roles.id = users.rol_id')
+            ->join('auth_identities', "auth_identities.user_id = users.id AND auth_identities.type = 'email_password'");
+
+        // Busca por nombre o correo
+        if ($texto !== '') {
+            $this->groupStart()
+                ->like('users.nombre', $texto)
+                ->orLike('auth_identities.secret', $texto)
+                ->groupEnd();
+        }
+
+        return $this->orderBy('users.nombre')->orderBy('users.id')->paginate(10);
+    }
 }
