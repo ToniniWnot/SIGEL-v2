@@ -49,4 +49,23 @@ class PrestamoModel extends Model
 
         return $this->orderBy('prestamos.id', 'DESC')->paginate(10);
     }
+
+    // Un préstamo con el nombre del profe, para la pantalla de detalle
+    public function conProfesor(int $id): ?array {
+        return $this->select('prestamos.*, users.nombre AS profesor')
+            ->join('users', 'users.id = prestamos.usuario_id')
+            ->find($id);
+    }
+
+    // Los equipos de un préstamo con los que se anotó al devolverlos
+    public function equiposDe(int $id): array
+    {
+        return $this->db->table('prestamo_detalle')
+            ->select('equipos.id, equipos.codigo, equipos.nombre, prestamo_detalle.fecha_devolucion, prestamo_detalle.condicion_devolucion')
+            ->join('equipos', 'equipos.id = prestamo_detalle.equipo_id')
+            ->where('prestamo_detalle.prestamo_id', $id)
+            ->orderBy('equipos.codigo')
+            ->get()
+            ->getResultArray();
+    }
 }
