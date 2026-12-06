@@ -45,8 +45,8 @@ class EquiposController extends BaseController
             // Si hubo errores, vuelve lo que se había escrito
             'equipo'      => session('anterior') ?? $equipo,
             'errores'     => session('errores') ?? [],
-            'categorias'  => model(CategoriaModel::class)->orderBy('nombre')->findAll(),
-            'proveedores' => model(ProveedorModel::class)->orderBy('nombre')->findAll(),
+            'categorias'  => model(CategoriaModel::class)->ordenadas(),
+            'proveedores' => model(ProveedorModel::class)->ordenados(),
         ]);
     }
 
