@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Models\CategoriaModel;
-use App\Services\CategoriaService;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -19,12 +18,8 @@ class CategoriasController extends BaseController
 
         $modelo = model(CategoriaModel::class);
 
-        if ($buscar !== '') {
-            $modelo->like('nombre', $buscar);
-        }
-
         return view('categorias/index', [
-            'categorias' => $modelo->orderBy('nombre')->paginate(10),
+            'categorias' => $modelo->buscar($buscar),
             'paginador'  => $modelo->pager,
             'buscar'     => $buscar,
         ]);
@@ -58,14 +53,20 @@ class CategoriasController extends BaseController
         return redirect()->route('categorias.index')->with('mensaje', 'Categoría creada.');
     }
 
-    // El servicio decide si se puede eliminar
+    // Elimina la categoría si no tiene equipos
     public function eliminar(int $id): RedirectResponse
     {
-        $error = (new CategoriaService())->eliminar($id);
+        // Responde 404 si no existe o ya está eliminada
+        $this->buscarOFallar($id);
 
-        if ($error !== null) {
-            return redirect()->route('categorias.index')->with('error', $error);
+        $modelo = model(CategoriaModel::class);
+
+        if ($modelo->tieneEquipos($id)) {
+            return redirect()->route('categorias.index')
+                ->with('error', 'No se puede eliminar: la categoría todavía tiene equipos.');
         }
+
+        $modelo->delete($id);
 
         return redirect()->route('categorias.index')->with('mensaje', 'Categoría eliminada.');
     }

@@ -15,4 +15,32 @@ $routes->group('categorias', ['filter' => 'rol:administrador'], static function 
     $routes->post('(:num)/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
 });
 
+//Rutas para equipos
+$routes->group('equipos', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('/', 'EquiposController::index', ['as' => 'equipos.index']);
+    $routes->get('nuevo', 'EquiposController::nuevo', ['as' => 'equipos.nuevo']);
+    $routes->post('/', 'EquiposController::crear', ['as' => 'equipos.crear']);
+    $routes->get('(:num)/editar', 'EquiposController::editar/$1', ['as' => 'equipos.editar']);
+    $routes->post('(:num)', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
+    $routes->post('(:num)/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
+    $routes->get('(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes']);
+    $routes->post('(:num)/imagenes', 'EquipoImagenesController::subir/$1', ['as' => 'equipos.imagenes.subir']);
+});
+
+//Rutas para imágenes de equipos
+$routes->group('imagenes', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver']);
+    $routes->post('(:num)/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
+});
+
+//Rutas para usuarios
+$routes->group('usuarios', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('/', 'UsuariosController::index', ['as' => 'usuarios.index']);
+    $routes->get('nuevo', 'UsuariosController::nuevo', ['as' => 'usuarios.nuevo']);
+    $routes->post('/', 'UsuariosController::crear', ['as' => 'usuarios.crear']);
+    $routes->get('(:num)/editar', 'UsuariosController::editar/$1', ['as' => 'usuarios.editar']);
+    $routes->post('(:num)', 'UsuariosController::actualizar/$1', ['as' => 'usuarios.actualizar']);
+    $routes->post('(:num)/eliminar', 'UsuariosController::eliminar/$1', ['as' => 'usuarios.eliminar']);
+});
+
 service('auth')->routes($routes);
