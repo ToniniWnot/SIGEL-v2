@@ -33,4 +33,14 @@ $routes->group('imagenes', ['filter' => 'rol:administrador'], static function ($
     $routes->post('(:num)/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
 });
 
+//Rutas para usuarios
+$routes->group('usuarios', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('/', 'UsuariosController::index', ['as' => 'usuarios.index']);
+    $routes->get('nuevo', 'UsuariosController::nuevo', ['as' => 'usuarios.nuevo']);
+    $routes->post('/', 'UsuariosController::crear', ['as' => 'usuarios.crear']);
+    $routes->get('(:num)/editar', 'UsuariosController::editar/$1', ['as' => 'usuarios.editar']);
+    $routes->post('(:num)', 'UsuariosController::actualizar/$1', ['as' => 'usuarios.actualizar']);
+    $routes->post('(:num)/eliminar', 'UsuariosController::eliminar/$1', ['as' => 'usuarios.eliminar']);
+});
+
 service('auth')->routes($routes);
