@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EquipoImagenModel;
 use CodeIgniter\HTTP\Files\UploadedFile;
+use App\Models\EquipoModel;
 
 class ImagenService
 {
@@ -24,17 +25,14 @@ class ImagenService
         // Si algo falla, se lanza la excepción y se deshace todo
         $db->transException(true)->transStart();
 
-        // FOR UPDATE bloquea el equipo: dos subidas a la vez no pueden pasar del máximo
-        $equipo = $db->query(
-            'SELECT id FROM equipos WHERE id = ? AND eliminado_en IS NULL FOR UPDATE',
-            [$equipoId]
-        )->getRow();
+        // Se bloquea el equipo: dos subidas a la vez no pueden pasar del máximo
+        $existe = model(EquipoModel::class)->bloquear($equipoId);
 
         $error = null;
 
-        if ($equipo === null) {
+        if (! $existe) {
             $error = 'El equipo no existe.';
-        } elseif ($this->contar($equipoId) >= $this->maximo) {
+        } elseif (model(EquipoImagenModel::class)->cuantasDe($equipoId) >= $this->maximo) {
             $error = 'El equipo ya tiene ' . $this->maximo . ' imágenes.';
         } else {
             $nombre = bin2hex(random_bytes(16)) . '.' . $extension;
@@ -73,10 +71,5 @@ class ImagenService
     public function rutaDelArchivo(string $nombre): string
     {
         return WRITEPATH . 'uploads/' . basename($nombre);
-    }
-
-    private function contar(int $equipoId): int
-    {
-        return model(EquipoImagenModel::class)->where('equipo_id', $equipoId)->countAllResults();
     }
 }
