@@ -13,8 +13,8 @@
 
         <?php if (auth()->loggedIn()): ?>
             <ul class="navbar-nav mr-auto">
+                <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Inicio</a></li>
                 <?php if (($rolActual ?? '') === 'administrador'): ?>
-                    <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('usuarios.index') ?>">Usuarios</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('categorias.index') ?>">Categorías</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('equipos.index') ?>">Equipos</a></li>
