@@ -48,4 +48,16 @@ class EquipoModel extends Model
 
         return $total > 0;
     }
+
+    // Bloquea la fila del equipo hasta que termine la transacción.
+    // Devuelve false si el equipo no existe o está eliminado
+    public function bloquear(int $id): bool
+    {
+        $fila = $this->db->query(
+            'SELECT id FROM equipos WHERE id = ? AND eliminado_en IS NULL FOR UPDATE',
+            [$id]
+        )->getRow();
+
+        return $fila !== null;
+    }
 }
