@@ -39,4 +39,42 @@ class BitacoraModel extends Model
 
         return json_encode($datos, JSON_UNESCAPED_UNICODE);
     }
+    
+    // Los movimientos con el nombre de quien los hizo, del más nuevo al más viejo
+    public function buscar(array $filtros): array
+    {
+        $this->select('bitacora.*, users.nombre AS usuario')
+            ->join('users', 'users.id = bitacora.usuario_id', 'left');
+
+        // Solo se aplica el filtro que venga lleno
+        if ($filtros['entidad'] !== '') {
+            $this->where('bitacora.entidad', $filtros['entidad']);
+        }
+        if ($filtros['accion'] !== '') {
+            $this->where('bitacora.accion', $filtros['accion']);
+        }
+        if ($filtros['usuario'] !== '') {
+            $this->where('bitacora.usuario_id', $filtros['usuario']);
+        }
+        if ($filtros['desde'] !== '') {
+            $this->where('bitacora.creado_en >=', $filtros['desde'] . ' 00:00:00');
+        }
+        if ($filtros['hasta'] !== '') {
+            $this->where('bitacora.creado_en <=', $filtros['hasta'] . ' 23:59:59');
+        }
+
+        return $this->orderBy('bitacora.id', 'DESC')->paginate(10);
+    }
+
+    // Usuarios que tienen movimientos, para el selector del filtro
+    public function usuariosConMovimientos(): array
+    {
+        return $this->db->table('bitacora')
+            ->distinct()
+            ->select('users.id, users.nombre')
+            ->join('users', 'users.id = bitacora.usuario_id')
+            ->orderBy('users.nombre')
+            ->get()
+            ->getResultArray();
+    }
 }
