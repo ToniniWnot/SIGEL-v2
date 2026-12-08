@@ -26,11 +26,11 @@ class ImagenService
         $db->transException(true)->transStart();
 
         // Se bloquea el equipo: dos subidas a la vez no pueden pasar del máximo
-        $existe = model(EquipoModel::class)->bloquear($equipoId);
+        $filas = model(EquipoModel::class)->bloquear([$equipoId]);
 
         $error = null;
 
-        if (! $existe) {
+        if ($filas === []) {
             $error = 'El equipo no existe.';
         } elseif (model(EquipoImagenModel::class)->cuantasDe($equipoId) >= $this->maximo) {
             $error = 'El equipo ya tiene ' . $this->maximo . ' imágenes.';
