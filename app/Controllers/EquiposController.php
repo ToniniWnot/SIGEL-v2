@@ -61,6 +61,12 @@ class EquiposController extends BaseController
                 ->with('anterior', $datos);
         }
 
+        if (! $this->estanActivos($datos)) {
+            return redirect()->route('equipos.nuevo')
+                ->with('error', 'La categoría o el proveedor ya no están disponibles.')
+                ->with('anterior', $datos);
+        }
+
         model(EquipoModel::class)->insert($datos);
 
         return redirect()->route('equipos.index')->with('mensaje', 'Equipo creado.');
@@ -84,6 +90,7 @@ class EquiposController extends BaseController
             'estado'       => $this->textoDelFormulario('estado'),
         ];
     }
+
 
     // Devuelve el campo sin espacios, o vacío si no llegó como texto
     private function textoDelFormulario(string $campo): string
@@ -115,6 +122,12 @@ class EquiposController extends BaseController
         if (! $this->validateData($datos + ['id' => $id], 'equipo')) {
             return redirect()->route('equipos.editar', [$id])
                 ->with('errores', $this->validator->getErrors())
+                ->with('anterior', $datos);
+        }
+
+        if (! $this->estanActivos($datos)) {
+            return redirect()->route('equipos.editar', [$id])
+                ->with('error', 'La categoría o el proveedor ya no están disponibles.')
                 ->with('anterior', $datos);
         }
 
@@ -152,4 +165,20 @@ class EquiposController extends BaseController
 
         return $equipo;
     }
+
+    // find() no devuelve los eliminados: así se rechaza un formulario manipulado
+    private function estanActivos(array $datos): bool
+    {
+        if (model(CategoriaModel::class)->find($datos['categoria_id']) === null) {
+            return false;
+        }
+
+        // El proveedor es opcional
+        if ($datos['proveedor_id'] === null) {
+            return true;
+        }
+
+        return model(ProveedorModel::class)->find($datos['proveedor_id']) !== null;
+    }
+
 }
