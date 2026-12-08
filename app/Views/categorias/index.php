@@ -1,40 +1,48 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('titulo') ?>Categorías<?= $this->endSection() ?>
+
 <?= $this->section('contenido') ?>
-    <h1>Categorías</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Categorías</h2>
+        <a href="<?= url_to('categorias.nueva') ?>" class="btn btn-primary">Nueva categoría</a>
+    </div>
 
-    <p><a href="<?= url_to('categorias.nueva') ?>">Nueva categoría</a></p>
-
-    <form method="get" action="<?= url_to('categorias.index') ?>">
-        <input type="search" name="buscar" value="<?= esc($buscar) ?>" placeholder="Nombre">
-        <button type="submit">Buscar</button>
+    <form method="get" action="<?= url_to('categorias.index') ?>" class="form-inline mb-3">
+        <input type="text" name="buscar" class="form-control mr-2" value="<?= esc($buscar) ?>" placeholder="Buscar por nombre" maxlength="100">
+        <button type="submit" class="btn btn-outline-secondary">Buscar</button>
     </form>
 
-    <table border="1">
-        <tr>
-            <th>Nombre</th>
-            <th>Días máximos</th>
-            <th>Acciones</th>
-        </tr>
-
-        <?php foreach ($categorias as $categoria): ?>
-            <tr>
-                <td><?= esc($categoria['nombre']) ?></td>
-                <td><?= esc($categoria['dias_max_prestamo']) ?></td>
-                <td>
-                    <a href="<?= url_to('categorias.editar', $categoria['id']) ?>">Editar</a>
-                    <form method="post" action="<?= url_to('categorias.eliminar', $categoria['id']) ?>">
-                        <?= csrf_field() ?>
-                        <button type="submit">Eliminar</button>
-                    </form>
-                </td>
-            </tr>
-        <?php endforeach ?>
-    </table>
-
     <?php if ($categorias === []): ?>
-        <p>No hay categorías que coincidan.</p>
+        <p class="text-muted">No se encontraron categorías.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Días máximos de préstamo</th>
+                        <th class="text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($categorias as $categoria): ?>
+                        <tr>
+                            <td><?= esc($categoria['nombre']) ?></td>
+                            <td><?= esc($categoria['dias_max_prestamo']) ?></td>
+                            <td class="text-right">
+                                <a href="<?= url_to('categorias.editar', $categoria['id']) ?>" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form method="post" action="<?= url_to('categorias.eliminar', $categoria['id']) ?>" class="d-inline"
+                                      onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <?= $paginador->links() ?>
     <?php endif ?>
-
-    <?= $paginador->links() ?>
 <?= $this->endSection() ?>
