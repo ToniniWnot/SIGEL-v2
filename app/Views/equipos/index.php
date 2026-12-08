@@ -1,53 +1,64 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('titulo') ?>Equipos<?= $this->endSection() ?>
+
 <?= $this->section('contenido') ?>
-    <h1>Equipos</h1>
+    <?php
+    // Texto y color de cada estado, como en el Proyecto 1
+    $textos  = ['disponible' => 'Disponible', 'mantenimiento' => 'En mantenimiento', 'danado' => 'Dañado'];
+    $colores = ['disponible' => 'success', 'mantenimiento' => 'warning', 'danado' => 'danger'];
+    ?>
 
-    <p><a href="<?= url_to('equipos.nuevo') ?>">Nuevo equipo</a></p>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Equipos</h2>
+        <a href="<?= url_to('equipos.nuevo') ?>" class="btn btn-primary">Nuevo equipo</a>
+    </div>
 
-    <form method="get" action="<?= url_to('equipos.index') ?>">
-        <input type="search" name="buscar" value="<?= esc($buscar) ?>" placeholder="Código, nombre o categoría">
-        <button type="submit">Buscar</button>
+    <form method="get" action="<?= url_to('equipos.index') ?>" class="form-inline mb-3">
+        <input type="text" name="buscar" class="form-control mr-2" value="<?= esc($buscar) ?>" placeholder="Buscar por código, nombre o categoría" maxlength="100" size="35">
+        <button type="submit" class="btn btn-outline-secondary">Buscar</button>
     </form>
 
-    <table border="1">
-        <tr>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Categoría</th>
-            <th>Proveedor</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-
-        <?php foreach ($equipos as $equipo): ?>
-            <tr>
-                <td><?= esc($equipo['codigo']) ?></td>
-                <td><?= esc($equipo['nombre']) ?></td>
-                <td><?= esc($equipo['categoria']) ?></td>
-                <td>
-                    <?php if ($equipo['proveedor'] === null): ?>
-                        Sin proveedor
-                    <?php else: ?>
-                        <?= esc($equipo['proveedor']) ?>
-                    <?php endif ?>
-                </td>
-                <td><?= esc($equipo['estado']) ?></td>
-                <td>
-                    <a href="<?= url_to('equipos.editar', $equipo['id']) ?>">Editar</a>
-                    <a href="<?= url_to('equipos.imagenes', $equipo['id']) ?>">Imágenes</a>
-                    <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>">
-                        <?= csrf_field() ?>
-                        <button type="submit">Eliminar</button>
-                    </form>
-                </td>
-            </tr>
-        <?php endforeach ?>
-    </table>
-
     <?php if ($equipos === []): ?>
-        <p>No hay equipos que coincidan.</p>
+        <p class="text-muted">No se encontraron equipos.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Proveedor</th>
+                        <th>Estado</th>
+                        <th class="text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($equipos as $equipo): ?>
+                        <tr>
+                            <td><a href="<?= url_to('equipos.imagenes', $equipo['id']) ?>"><?= esc($equipo['codigo']) ?></a></td>
+                            <td><?= esc($equipo['nombre']) ?></td>
+                            <td><?= esc($equipo['categoria']) ?></td>
+                            <td><?= esc($equipo['proveedor'] ?? 'Sin proveedor') ?></td>
+                            <td>
+                                <span class="badge badge-<?= $colores[$equipo['estado']] ?? 'secondary' ?>">
+                                    <?= esc($textos[$equipo['estado']] ?? $equipo['estado']) ?>
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <a href="<?= url_to('equipos.editar', $equipo['id']) ?>" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>" class="d-inline"
+                                      onsubmit="return confirm('¿Eliminar este equipo?');">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <?= $paginador->links() ?>
     <?php endif ?>
-
-    <?= $paginador->links() ?>
 <?= $this->endSection() ?>

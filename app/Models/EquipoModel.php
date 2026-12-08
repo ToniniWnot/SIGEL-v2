@@ -49,15 +49,24 @@ class EquipoModel extends Model
         return $total > 0;
     }
 
-    // Bloquea la fila del equipo hasta que termine la transacción.
-    // Devuelve false si el equipo no existe o está eliminado
-    public function bloquear(int $id): bool
+    // Equipos que se pueden elegir al crear un préstamo
+    public function disponibles(): array
     {
-        $fila = $this->db->query(
-            'SELECT id FROM equipos WHERE id = ? AND eliminado_en IS NULL FOR UPDATE',
-            [$id]
-        )->getRow();
+        return $this->select('equipos.id, equipos.codigo, equipos.nombre, categorias.nombre AS categoria, categorias.dias_max_prestamo')
+            ->join('categorias', 'categorias.id = equipos.categoria_id')
+            ->where('equipos.estado', 'disponible')
+            ->orderBy('equipos.codigo')
+            ->findAll();
+    }
 
-        return $fila !== null;
+    // Lee los equipos pedidos y los bloquea hasta que termine la transacción
+    public function bloquear(array $ids): array
+    {
+        return $this->db->query(
+            'SELECT id, estado, categoria_id FROM equipos
+             WHERE id IN ? AND eliminado_en IS NULL
+             ORDER BY id FOR UPDATE',
+            [$ids]
+        )->getResultArray();
     }
 }

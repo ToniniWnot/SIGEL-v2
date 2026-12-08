@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class PrestamoModel extends Model
+{
+    protected $table = 'prestamos';
+    protected $primaryKey = 'id';
+    protected $returnType = 'array';
+
+    // El estado no está en la lista al propio, no 
+    // se puede mandar desde un formulario
+    protected $allowedFields = [
+        'usuario_id',
+        'operador_id',
+        'fecha_inicio',
+        'fecha_fin',
+    ];
+
+    // Lista de préstamos con el nombre del profesor y sus equipos, 10 por página
+    public function lista(string $texto): array {
+        $this->select('prestamos.id, prestamos.estado, prestamos.fecha_inicio, prestamos.fecha_fin, users.nombre AS profesor');
+
+        $this->select("(SELECT GROUP_CONCAT(equipos.codigo ORDER BY equipos.codigo SEPARATOR ', ')
+                        FROM prestamo_detalle
+                        JOIN equipos ON equipos.id = prestamo_detalle.equipo_id
+                        WHERE prestamo_detalle.prestamo_id = prestamos.id) AS equipos", false);
+
+        $this->join('users', 'users.id = prestamos.usuario_id');
+
+        // Busca por profesor, estado o equipo
+        if ($texto !== '') {
+            $conEquipo = $this->db->table('prestamo_detalle')
+                ->select('prestamo_detalle.prestamo_id')
+                ->join('equipos', 'equipos.id = prestamo_detalle.equipo_id')
+                ->groupStart()
+                    ->like('equipos.codigo', $texto)
+                    ->orLike('equipos.nombre', $texto)
+                ->groupEnd();
+
+            $this->groupStart()
+                ->like('users.nombre', $texto)
+                ->orLike('prestamos.estado', $texto)
+                ->orWhereIn('prestamos.id', $conEquipo)
+                ->groupEnd();
+        }
+
+        return $this->orderBy('prestamos.id', 'DESC')->paginate(10);
+    }
+
+    // Un préstamo con el nombre del profe, para la pantalla de detalle
+    public function conProfesor(int $id): ?array {
+        return $this->select('prestamos.*, users.nombre AS profesor')
+            ->join('users', 'users.id = prestamos.usuario_id')
+            ->find($id);
+    }
+
+    // Los equipos de un préstamo con lo que se anotó al devolverlos
+    public function equiposDe(int $id): array
+    {
+        return $this->db->table('prestamo_detalle')
+            ->select('equipos.id, equipos.codigo, equipos.nombre, prestamo_detalle.fecha_devolucion, prestamo_detalle.condicion_devolucion')
+            ->join('equipos', 'equipos.id = prestamo_detalle.equipo_id')
+            ->where('prestamo_detalle.prestamo_id', $id)
+            ->orderBy('equipos.codigo')
+            ->get()
+            ->getResultArray();
+    }
+
+    // Lee el estado de un préstamo y bloquea la fila hasta que termine la transacción
+    public function estadoBloqueado(int $id): ?string {
+        $fila = $this->db->query('SELECT estado FROM prestamos WHERE id = ? FOR UPDATE', [$id])->getRowArray();
+
+        return $fila ? $fila['estado'] : null;
+    }
+
+    // Cambia el estado de un préstamo, solo llama PrestamoService
+    public function cambiarEstado(int $id, string $estado): void
+    {
+        $this->builder()->where('id', $id)->update(['estado' => $estado]);
+    }
+
+    // Indica si alguno de los equipos ya está en otro préstamo activo en esas fechas
+    public function hayTraslape(array $equipoIds, string $inicio, string $fin): bool
+    {
+        $total = $this->db->table('prestamo_detalle')
+            ->join('prestamos', 'prestamos.id = prestamo_detalle.prestamo_id')
+            ->whereIn('prestamo_detalle.equipo_id', $equipoIds)
+            ->whereIn('prestamos.estado', ['solicitado', 'aprobado', 'entregado'])
+            ->where('prestamos.fecha_inicio <', $fin)
+            ->where('prestamos.fecha_fin >', $inicio)
+            ->countAllResults();
+
+        return $total > 0;
+    }
+
+    // Guarda los equipos de un préstamo recién creado
+    public function agregarEquipos(int $prestamoId, array $equipoIds): void
+    {
+        $filas = [];
+
+        foreach ($equipoIds as $equipoId) {
+            $filas[] = ['prestamo_id' => $prestamoId, 'equipo_id' => $equipoId];
+        }
+
+        $this->db->table('prestamo_detalle')->insertBatch($filas);
+    }
+}

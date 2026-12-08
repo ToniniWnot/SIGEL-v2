@@ -37,4 +37,16 @@ class CategoriaModel extends Model
     {
         return $this->orderBy('nombre')->findAll();
     }
+
+    // El menor máximo de días entre las categorías dadas
+    public function diasMaximos(array $categoriaIds): int
+    {
+        $fila = $this->builder()
+            ->selectMin('dias_max_prestamo')
+            ->whereIn('id', $categoriaIds)
+            ->get()
+            ->getRowArray();
+
+        return (int) $fila['dias_max_prestamo'];
+    }
 }
