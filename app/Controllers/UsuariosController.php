@@ -145,6 +145,12 @@ class UsuariosController extends BaseController
             $datos['password'] = '';
         }
 
+        // Si era profesor y pasa a otro rol, no tiene contraseña: hay que pedirla
+        $eraProfesor = model(RolModel::class)->esProfesor((int) $actual['rol_id']);
+        if ($eraProfesor && ! $esProfesor) {
+            $datos['pide_clave'] = '1';
+        }
+
         // El id sale de la ruta, nunca del formulario
         if (! $this->validateData($datos + ['id' => $id], 'usuario')) {
             return redirect()->route('usuarios.editar', [$id])
