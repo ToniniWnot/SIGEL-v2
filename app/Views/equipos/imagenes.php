@@ -1,30 +1,53 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('titulo') ?>Imágenes de <?= esc($equipo['codigo']) ?><?= $this->endSection() ?>
+
 <?= $this->section('contenido') ?>
-    <h1>Imágenes de <?= esc($equipo['codigo']) ?> (<?= esc($equipo['nombre']) ?>)</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0"><?= esc($equipo['codigo']) ?></h2>
+        <a href="<?= url_to('equipos.index') ?>" class="btn btn-secondary">Volver</a>
+    </div>
+
+    <p><strong>Nombre:</strong> <?= esc($equipo['nombre']) ?></p>
 
     <?php foreach ($errores as $error): ?>
-        <p><?= esc($error) ?></p>
+        <div class="alert alert-danger"><?= esc($error) ?></div>
     <?php endforeach ?>
 
-    <p>Este equipo tiene <?= count($imagenes) ?> de 5 imágenes.</p>
+    <h4>Imágenes</h4>
+    <?php if ($imagenes === []): ?>
+        <p class="text-muted">Este equipo todavía no tiene imágenes.</p>
+    <?php else: ?>
+        <div class="row">
+            <?php foreach ($imagenes as $imagen): ?>
+                <div class="col-6 col-md-4 col-lg-3 mb-3">
+                    <div class="card h-100">
+                        <img src="<?= url_to('imagenes.ver', $imagen['id']) ?>" class="card-img-top"
+                             alt="Imagen de <?= esc($equipo['codigo']) ?>" style="object-fit: cover; height: 160px;">
+                        <div class="card-footer p-1 text-center">
+                            <form method="post" action="<?= url_to('imagenes.eliminar', $imagen['id']) ?>"
+                                  onsubmit="return confirm('¿Eliminar esta imagen?');">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
 
-    <?php foreach ($imagenes as $imagen): ?>
-        <div>
-            <img src="<?= url_to('imagenes.ver', $imagen['id']) ?>" width="150" alt="Imagen de <?= esc($equipo['nombre']) ?>">
-            <form method="post" action="<?= url_to('imagenes.eliminar', $imagen['id']) ?>">
+    <div class="card mt-3">
+        <div class="card-body">
+            <form method="post" action="<?= url_to('equipos.imagenes.subir', $equipo['id']) ?>" enctype="multipart/form-data">
                 <?= csrf_field() ?>
-                <button type="submit">Eliminar</button>
+                <div class="form-group">
+                    <label for="imagen">Agregar imagen</label>
+                    <input type="file" class="form-control-file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                    <small class="form-text text-muted">JPG, PNG o WEBP, máximo 2 MB cada una y hasta 5 por equipo.</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Subir</button>
             </form>
         </div>
-    <?php endforeach ?>
-
-    <h2>Subir una imagen</h2>
-    <form method="post" action="<?= url_to('equipos.imagenes.subir', $equipo['id']) ?>" enctype="multipart/form-data">
-        <?= csrf_field() ?>
-        <input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp">
-        <button type="submit">Subir</button>
-    </form>
-
-    <p><a href="<?= url_to('equipos.index') ?>">Volver</a></p>
+    </div>
 <?= $this->endSection() ?>

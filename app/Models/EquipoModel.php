@@ -48,4 +48,25 @@ class EquipoModel extends Model
 
         return $total > 0;
     }
+
+    // Equipos que se pueden elegir al crear un préstamo
+    public function disponibles(): array
+    {
+        return $this->select('equipos.id, equipos.codigo, equipos.nombre, categorias.nombre AS categoria, categorias.dias_max_prestamo')
+            ->join('categorias', 'categorias.id = equipos.categoria_id')
+            ->where('equipos.estado', 'disponible')
+            ->orderBy('equipos.codigo')
+            ->findAll();
+    }
+
+    // Lee los equipos pedidos y los bloquea hasta que termine la transacción
+    public function bloquear(array $ids): array
+    {
+        return $this->db->query(
+            'SELECT id, estado, categoria_id FROM equipos
+             WHERE id IN ? AND eliminado_en IS NULL
+             ORDER BY id FOR UPDATE',
+            [$ids]
+        )->getResultArray();
+    }
 }
