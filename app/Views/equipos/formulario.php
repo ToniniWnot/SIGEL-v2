@@ -1,63 +1,78 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('titulo') ?><?= esc($titulo) ?><?= $this->endSection() ?>
+
 <?= $this->section('contenido') ?>
-    <h1><?= esc($titulo) ?></h1>
+    <?php $textos = ['disponible' => 'Disponible', 'mantenimiento' => 'En mantenimiento', 'danado' => 'Dañado']; ?>
 
-    <?php foreach ($errores as $error): ?>
-        <p><?= esc($error) ?></p>
-    <?php endforeach ?>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <?php foreach ($errores as $error): ?>
+                <div class="alert alert-danger"><?= esc($error) ?></div>
+            <?php endforeach ?>
 
-    <form method="post" action="<?= esc($accion) ?>">
-        <?= csrf_field() ?>
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><?= esc($titulo) ?></h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="<?= esc($accion) ?>">
+                        <?= csrf_field() ?>
 
-        <p>
-            <label>Código
-                <input type="text" name="codigo" value="<?= esc($equipo['codigo']) ?>">
-            </label>
-        </p>
-        <p>
-            <label>Nombre
-                <input type="text" name="nombre" value="<?= esc($equipo['nombre']) ?>">
-            </label>
-        </p>
-        <p>
-            <label>Categoría
-                <select name="categoria_id">
-                    <option value="">Elige una categoría</option>
-                    <?php foreach ($categorias as $categoria): ?>
-                        <option value="<?= esc($categoria['id']) ?>" <?php if ($equipo['categoria_id'] == $categoria['id']): ?>selected<?php endif ?>>
-                            <?= esc($categoria['nombre']) ?>
-                        </option>
-                    <?php endforeach ?>
-                </select>
-            </label>
-        </p>
-        <p>
-            <label>Proveedor
-                <select name="proveedor_id">
-                    <option value="" <?php if (empty($equipo['proveedor_id'])): ?>selected<?php endif ?>>Sin proveedor</option>
-                    <?php foreach ($proveedores as $proveedor): ?>
-                        <option value="<?= esc($proveedor['id']) ?>" <?php if ($equipo['proveedor_id'] == $proveedor['id']): ?>selected<?php endif ?>>
-                            <?= esc($proveedor['nombre']) ?>
-                        </option>
-                    <?php endforeach ?>
-                </select>
-            </label>
-        </p>
-        <p>
-            <label>Estado
-                <select name="estado">
-                    <?php foreach (['disponible', 'mantenimiento', 'danado'] as $estado): ?>
-                        <option value="<?= esc($estado) ?>" <?php if ($equipo['estado'] === $estado): ?>selected<?php endif ?>>
-                            <?= esc($estado) ?>
-                        </option>
-                    <?php endforeach ?>
-                </select>
-            </label>
-        </p>
+                        <div class="form-group">
+                            <label for="codigo">Código</label>
+                            <input type="text" class="form-control" id="codigo" name="codigo" maxlength="30" required
+                                   value="<?= esc($equipo['codigo']) ?>">
+                            <small class="form-text text-muted">Letras, números, punto, guion o guion bajo. Se guarda en mayúsculas.</small>
+                        </div>
 
-        <button type="submit">Guardar</button>
-    </form>
+                        <div class="form-group">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="100" required
+                                   value="<?= esc($equipo['nombre']) ?>">
+                        </div>
 
-    <p><a href="<?= url_to('equipos.index') ?>">Volver</a></p>
+                        <div class="form-group">
+                            <label for="categoria_id">Categoría</label>
+                            <select class="form-control" id="categoria_id" name="categoria_id" required>
+                                <option value="">Seleccione una categoría</option>
+                                <?php foreach ($categorias as $categoria): ?>
+                                    <option value="<?= esc($categoria['id']) ?>" <?php if ($equipo['categoria_id'] == $categoria['id']): ?>selected<?php endif ?>>
+                                        <?= esc($categoria['nombre']) ?>
+                                    </option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proveedor_id">Proveedor</label>
+                            <select class="form-control" id="proveedor_id" name="proveedor_id">
+                                <option value="">Sin proveedor</option>
+                                <?php foreach ($proveedores as $proveedor): ?>
+                                    <option value="<?= esc($proveedor['id']) ?>" <?php if ($equipo['proveedor_id'] == $proveedor['id']): ?>selected<?php endif ?>>
+                                        <?= esc($proveedor['nombre']) ?>
+                                    </option>
+                                <?php endforeach ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select class="form-control" id="estado" name="estado" required>
+                                <?php foreach ($textos as $valor => $texto): ?>
+                                    <option value="<?= esc($valor) ?>" <?php if ($equipo['estado'] === $valor): ?>selected<?php endif ?>>
+                                        <?= esc($texto) ?>
+                                    </option>
+                                <?php endforeach ?>
+                            </select>
+                            <small class="form-text text-muted">Un equipo en mantenimiento o dañado no se puede prestar.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a href="<?= url_to('equipos.index') ?>" class="btn btn-secondary">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 <?= $this->endSection() ?>

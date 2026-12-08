@@ -43,6 +43,12 @@ abstract class BaseController extends Controller
         // Caution: Do not edit this line.
         parent::initController($request, $response, $logger);
 
+        // El menú del layout necesita saber el rol de quien inició sesión
+        if (auth()->loggedIn()) {
+            $rol = model(\App\Models\RolModel::class)->find(auth()->user()->rol_id);
+            service('renderer')->setData(['rolActual' => $rol['nombre']]);
+        }
+
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }

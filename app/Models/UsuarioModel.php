@@ -125,4 +125,16 @@ class UsuarioModel extends ShieldUserModel
 
         model(RememberModel::class)->purgeRememberTokens($usuario);
     }
+
+    // Profesores activos que pueden recibir un préstamo
+    public function profesores(): array
+    {
+        return $this->asArray()
+            ->select('users.id, users.nombre')
+            ->join('roles', 'roles.id = users.rol_id')
+            ->where('roles.nombre', 'profesor')
+            ->where('users.active', 1)
+            ->orderBy('users.nombre')
+            ->findAll();
+    }
 }
