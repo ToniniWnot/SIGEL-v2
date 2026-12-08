@@ -22,4 +22,23 @@ class ProveedorModel extends Model
     {
         return $this->orderBy('nombre')->findAll();
     }
+
+    
+    // Busca por nombre, 10 por página
+    public function buscar(string $texto): array
+    {
+        if ($texto !== '') {
+            $this->like('nombre', $texto);
+        }
+
+        return $this->orderBy('nombre')->paginate(10);
+    }
+
+    // Indica si el proveedor todavía tiene equipos
+    public function tieneEquipos(int $id): bool
+    {
+        $total = model(EquipoModel::class)->where('proveedor_id', $id)->countAllResults();
+
+        return $total > 0;
+    }
 }
