@@ -7,11 +7,16 @@
     // Texto y color de cada estado, como en el Proyecto 1
     $textos  = ['disponible' => 'Disponible', 'mantenimiento' => 'En mantenimiento', 'danado' => 'Dañado'];
     $colores = ['disponible' => 'success', 'mantenimiento' => 'warning', 'danado' => 'danger'];
+
+    // Solo el administrador ve los botones para cambiar equipos
+    $esAdmin = $rolActual === 'administrador';
     ?>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0">Equipos</h2>
-        <a href="<?= url_to('equipos.nuevo') ?>" class="btn btn-primary">Nuevo equipo</a>
+        <?php if ($esAdmin): ?>
+            <a href="<?= url_to('equipos.nuevo') ?>" class="btn btn-primary">Nuevo equipo</a>
+        <?php endif ?>
     </div>
 
     <form method="get" action="<?= url_to('equipos.index') ?>" class="form-inline mb-3">
@@ -31,7 +36,9 @@
                         <th>Categoría</th>
                         <th>Proveedor</th>
                         <th>Estado</th>
-                        <th class="text-right">Acciones</th>
+                        <?php if ($esAdmin): ?>
+                            <th class="text-right">Acciones</th>
+                        <?php endif ?>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,14 +53,16 @@
                                     <?= esc($textos[$equipo['estado']] ?? $equipo['estado']) ?>
                                 </span>
                             </td>
-                            <td class="text-right">
-                                <a href="<?= url_to('equipos.editar', $equipo['id']) ?>" class="btn btn-sm btn-outline-primary">Editar</a>
-                                <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>" class="d-inline"
-                                      onsubmit="return confirm('¿Eliminar este equipo?');">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                </form>
-                            </td>
+                            <?php if ($esAdmin): ?>
+                                <td class="text-right">
+                                    <a href="<?= url_to('equipos.editar', $equipo['id']) ?>" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <form method="post" action="<?= url_to('equipos.eliminar', $equipo['id']) ?>" class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar este equipo?');">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            <?php endif ?>
                         </tr>
                     <?php endforeach ?>
                 </tbody>
