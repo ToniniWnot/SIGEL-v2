@@ -23,7 +23,6 @@ class ProveedorModel extends Model
         return $this->orderBy('nombre')->findAll();
     }
 
-    
     // Busca por nombre, 10 por página
     public function buscar(string $texto): array
     {
