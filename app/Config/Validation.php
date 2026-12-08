@@ -67,6 +67,49 @@ class Validation extends BaseConfig
         ],
     ];
 
+    // Proveedores: crear y editar usan las mismas reglas
+    public array $proveedor = [
+        // Solo viene al editar, hace falta para el {id} de is_unique
+        'id' => [
+            'rules' => 'permit_empty|is_natural_no_zero',
+        ],
+        'nombre' => [
+            'rules'  => 'required|min_length[2]|max_length[100]|is_unique[proveedores.nombre,id,{id}]',
+            'errors' => [
+                'required'   => 'El nombre es obligatorio.',
+                'min_length' => 'El nombre debe tener al menos 2 caracteres.',
+                'max_length' => 'El nombre no puede pasar de 100 caracteres.',
+                'is_unique'  => 'Ya existe un proveedor con ese nombre (puede estar eliminado).',
+            ],
+        ],
+        // Los datos de contacto son opcionales
+        'contacto_nombre' => [
+            'rules'  => 'permit_empty|max_length[100]',
+            'errors' => [
+                'max_length' => 'El nombre de contacto no puede pasar de 100 caracteres.',
+            ],
+        ],
+        'correo' => [
+            'rules'  => 'permit_empty|valid_email|max_length[150]',
+            'errors' => [
+                'valid_email' => 'El correo no tiene un formato válido.',
+                'max_length'  => 'El correo no puede pasar de 150 caracteres.',
+            ],
+        ],
+        'telefono' => [
+            'rules'  => 'permit_empty|max_length[30]',
+            'errors' => [
+                'max_length' => 'El teléfono no puede pasar de 30 caracteres.',
+            ],
+        ],
+        'descripcion' => [
+            'rules'  => 'permit_empty|max_length[1000]',
+            'errors' => [
+                'max_length' => 'La descripción no puede pasar de 1000 caracteres.',
+            ],
+        ],
+    ];
+
     // Equipos: crear y editar usan las mismas reglas
     public array $equipo = [
         // Solo viene al editar, hace falta para el {id} de is_unique
