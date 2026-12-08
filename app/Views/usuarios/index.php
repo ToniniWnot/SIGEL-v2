@@ -1,52 +1,61 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('titulo') ?>Usuarios<?= $this->endSection() ?>
+
 <?= $this->section('contenido') ?>
-    <h1>Usuarios</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Usuarios</h2>
+        <a href="<?= url_to('usuarios.nuevo') ?>" class="btn btn-primary">Nuevo usuario</a>
+    </div>
 
-    <p><a href="<?= url_to('usuarios.nuevo') ?>">Nuevo usuario</a></p>
-
-    <form method="get" action="<?= url_to('usuarios.index') ?>">
-        <input type="search" name="buscar" value="<?= esc($buscar) ?>" placeholder="Nombre o correo">
-        <button type="submit">Buscar</button>
+    <form method="get" action="<?= url_to('usuarios.index') ?>" class="form-inline mb-3">
+        <input type="text" name="buscar" class="form-control mr-2" value="<?= esc($buscar) ?>" placeholder="Buscar por nombre o correo" maxlength="100" size="30">
+        <button type="submit" class="btn btn-outline-secondary">Buscar</button>
     </form>
 
-    <table border="1">
-        <tr>
-            <th>Nombre</th>
-            <th>Correo</th>
-            <th>Rol</th>
-            <th>Activo</th>
-            <th>Acciones</th>
-        </tr>
-
-        <?php foreach ($usuarios as $usuario): ?>
-            <tr>
-                <td><?= esc($usuario['nombre']) ?></td>
-                <td><?= esc($usuario['email']) ?></td>
-                <td><?= esc($usuario['rol']) ?></td>
-                <td>
-                    <?php if ($usuario['active']): ?>
-                        Sí
-                    <?php else: ?>
-                        No
-                    <?php endif ?>
-                </td>
-                <td>
-                    <a href="<?= url_to('usuarios.editar', $usuario['id']) ?>">Editar</a>
-                    <?php if ((int) $usuario['id'] !== $miId): ?>
-                        <form method="post" action="<?= url_to('usuarios.eliminar', $usuario['id']) ?>">
-                            <?= csrf_field() ?>
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    <?php endif ?>
-                </td>
-            </tr>
-        <?php endforeach ?>
-    </table>
-
     <?php if ($usuarios === []): ?>
-        <p>No hay usuarios que coincidan.</p>
+        <p class="text-muted">No se encontraron usuarios.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th class="text-right">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($usuarios as $usuario): ?>
+                        <tr>
+                            <td><?= esc($usuario['nombre']) ?></td>
+                            <td><?= esc($usuario['email']) ?></td>
+                            <td><?= esc($usuario['rol']) ?></td>
+                            <td>
+                                <?php if ($usuario['active']): ?>
+                                    <span class="badge badge-success">Activo</span>
+                                <?php else: ?>
+                                    <span class="badge badge-secondary">Inactivo</span>
+                                <?php endif ?>
+                            </td>
+                            <td class="text-right">
+                                <a href="<?= url_to('usuarios.editar', $usuario['id']) ?>" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <?php // Nadie puede eliminar su propia cuenta; el servidor también lo revisa ?>
+                                <?php if ((int) $usuario['id'] !== $miId): ?>
+                                    <form method="post" action="<?= url_to('usuarios.eliminar', $usuario['id']) ?>" class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar este usuario?');">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <?= $paginador->links() ?>
     <?php endif ?>
-
-    <?= $paginador->links() ?>
 <?= $this->endSection() ?>
