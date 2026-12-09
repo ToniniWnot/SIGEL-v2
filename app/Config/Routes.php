@@ -46,4 +46,15 @@ $routes->group('usuarios', ['filter' => 'rol:administrador'], static function ($
     $routes->post('(:num)/eliminar', 'UsuariosController::eliminar/$1', ['as' => 'usuarios.eliminar']);
 });
 
+//Rutas para proveedores
+$routes->group('proveedores', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('/', 'ProveedoresController::index', ['as' => 'proveedores.index']);
+    $routes->get('nuevo', 'ProveedoresController::nuevo', ['as' => 'proveedores.nuevo']);
+    $routes->post('/', 'ProveedoresController::crear', ['as' => 'proveedores.crear']);
+    $routes->get('(:num)/editar', 'ProveedoresController::editar/$1', ['as' => 'proveedores.editar']);
+    $routes->post('(:num)', 'ProveedoresController::actualizar/$1', ['as' => 'proveedores.actualizar']);
+    $routes->post('(:num)/eliminar', 'ProveedoresController::eliminar/$1', ['as' => 'proveedores.eliminar']);
+});
+
+
 service('auth')->routes($routes);
