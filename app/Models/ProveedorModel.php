@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
-class ProveedorModel extends Model
+class ProveedorModel extends ModeloConBitacora
 {
+    protected string $entidad = 'proveedor';
     protected $table      = 'proveedores';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
