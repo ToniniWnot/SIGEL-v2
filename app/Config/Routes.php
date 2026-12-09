@@ -15,24 +15,25 @@ $routes->group('categorias', ['filter' => 'rol:administrador'], static function 
     $routes->post('(:num)/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
 });
 
-//Rutas para equipos
+//Rutas para equipos e imágenes que también puede consultar el operador
+$routes->get('equipos', 'EquiposController::index', ['as' => 'equipos.index', 'filter' => 'rol:administrador,operador']);
+$routes->get('equipos/(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes', 'filter' => 'rol:administrador,operador']);
+$routes->get('imagenes/(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver', 'filter' => 'rol:administrador,operador']);
+
+//Rutas para equipos (solo administrador)
 $routes->group('equipos', ['filter' => 'rol:administrador'], static function ($routes) {
-    $routes->get('/', 'EquiposController::index', ['as' => 'equipos.index', 'filter' => 'rol:administrador,operador']);
     $routes->get('nuevo', 'EquiposController::nuevo', ['as' => 'equipos.nuevo']);
     $routes->post('/', 'EquiposController::crear', ['as' => 'equipos.crear']);
     $routes->get('(:num)/editar', 'EquiposController::editar/$1', ['as' => 'equipos.editar']);
     $routes->post('(:num)', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
     $routes->post('(:num)/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
-    $routes->get('(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes', 'filter' => 'rol:administrador,operador']);
     $routes->post('(:num)/imagenes', 'EquipoImagenesController::subir/$1', ['as' => 'equipos.imagenes.subir']);
 });
 
-//Rutas para imágenes de equipos
+//Rutas para imágenes de equipos (solo administrador)
 $routes->group('imagenes', ['filter' => 'rol:administrador'], static function ($routes) {
-    $routes->get('(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver', 'filter' => 'rol:administrador,operador']);
     $routes->post('(:num)/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
 });
-
 
 //Rutas para usuarios
 $routes->group('usuarios', ['filter' => 'rol:administrador'], static function ($routes) {
