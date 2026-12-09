@@ -41,7 +41,7 @@ class BitacoraModel extends Model
     }
     
     // Los movimientos con el nombre de quien los hizo, del más nuevo al más viejo
-    public function buscar(array $filtros): array
+    public function buscar(array $filtros, int $porPagina): array
     {
         $this->select('bitacora.*, users.nombre AS usuario')
             ->join('users', 'users.id = bitacora.usuario_id', 'left');
@@ -63,7 +63,7 @@ class BitacoraModel extends Model
             $this->where('bitacora.creado_en <=', $filtros['hasta'] . ' 23:59:59');
         }
 
-        return $this->orderBy('bitacora.id', 'DESC')->paginate(10);
+        return $this->orderBy('bitacora.id', 'DESC')->paginate($porPagina);
     }
 
     // Usuarios que tienen movimientos, para el selector del filtro

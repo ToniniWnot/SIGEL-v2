@@ -47,6 +47,13 @@
         <input type="date" id="hasta" name="hasta" class="form-control mr-2 mb-2" value="<?= esc($filtros['hasta']) ?>">
 
         <button type="submit" class="btn btn-outline-secondary mb-2">Filtrar</button>
+        
+        <label for="per_page" class="ml-3 mr-2 mb-2">Por página</label>
+        <select name="per_page" id="per_page" class="form-control mb-2" onchange="this.form.submit()">
+            <?php foreach ([5, 10, 20, 50] as $opcion): ?>
+                <option value="<?= $opcion ?>"<?php if ($opcion === $porPagina): ?> selected<?php endif ?>><?= $opcion ?></option>
+            <?php endforeach ?>
+        </select>
     </form>
 
     <?php if ($movimientos === []): ?>
