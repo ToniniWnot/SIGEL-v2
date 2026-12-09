@@ -16,12 +16,16 @@ class UsuariosController extends BaseController
         $buscar = $this->request->getGet('buscar');
         $buscar = is_string($buscar) ? trim($buscar) : '';
 
+        // Cuántos por página: el filtro ya dejó un valor válido en la cookie
+        $porPagina = (int) $this->request->getCookie('per_page_usuarios');
+
         $modelo = model(UsuarioModel::class);
 
         return view('usuarios/index', [
-            'usuarios'  => $modelo->buscar($buscar),
+            'usuarios'  => $modelo->buscar($buscar, $porPagina),
             'paginador' => $modelo->pager,
             'buscar'    => $buscar,
+            'porPagina' => $porPagina,
             'miId'      => (int) auth()->id(),
         ]);
     }
