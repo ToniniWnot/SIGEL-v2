@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
-class EquipoImagenModel extends Model
+class EquipoImagenModel extends ModeloConBitacora
 {
+    protected string $entidad = 'equipo_imagen';
     protected $table      = 'equipo_imagenes';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
