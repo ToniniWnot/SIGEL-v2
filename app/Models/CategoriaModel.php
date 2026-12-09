@@ -17,16 +17,16 @@ class CategoriaModel extends ModeloConBitacora
     protected $useSoftDeletes = true;
     protected $deletedField = 'eliminado_en';
 
-    //Buscar por nombre y paginacion (10)
-    public function buscar (string $texto): array {
+    //Buscar por nombre y paginacion (cuántos por página lo decide el controlador)
+    public function buscar (string $texto, int $porPagina): array {
 
         if ($texto !== ''){
             $this->like('nombre', $texto);
         }
 
-        return $this->orderBy('nombre')->paginate(10);
+        return $this->orderBy('nombre')->paginate($porPagina);
     }
-
+    
     //Validaciones de que la categoria tiene equipos todavia
     public function tieneEquipos (int $id): bool {
         $total = model(EquipoModel::class)-> where('categoria_id', $id)->countAllResults();
