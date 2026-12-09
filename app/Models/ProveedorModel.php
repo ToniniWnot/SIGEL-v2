@@ -22,14 +22,14 @@ class ProveedorModel extends ModeloConBitacora
         return $this->orderBy('nombre')->findAll();
     }
 
-    // Busca por nombre, 10 por página
-    public function buscar(string $texto): array
+    // Busca por nombre; cuántos por página lo decide el controlador
+    public function buscar(string $texto, int $porPagina): array
     {
         if ($texto !== '') {
             $this->like('nombre', $texto);
         }
 
-        return $this->orderBy('nombre')->paginate(10);
+        return $this->orderBy('nombre')->paginate($porPagina);
     }
 
     // Indica si el proveedor todavía tiene equipos
