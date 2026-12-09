@@ -19,7 +19,7 @@ class EquipoModel extends ModeloConBitacora
     protected $deletedField   = 'eliminado_en';
 
     //Lista de equipos con categoria y proveedor, paginacion (10)
-    public function conCategoria(string $texto): array
+    public function conCategoria(string $texto, int $porPagina = 10): array
     {
         // Un solo join trae categoría y proveedor, así no se hace una consulta por equipo
         $this->select('equipos.*, categorias.nombre AS categoria, proveedores.nombre AS proveedor');
@@ -35,7 +35,7 @@ class EquipoModel extends ModeloConBitacora
                 ->groupEnd();
         }
 
-        return $this->orderBy('equipos.codigo')->paginate(10);
+        return $this->orderBy('equipos.codigo')->paginate($porPagina);
     }
 
     // Dice si el equipo está en un préstamo que todavía no termina
