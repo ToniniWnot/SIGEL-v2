@@ -29,20 +29,41 @@ class PrestamosController extends BaseController
     // Muestra el formulario vacío
     public function nuevo(): string
     {
+        helper('recientes');
+
         $vacio = [
             'profesor_id' => '', 'fecha_inicio' => '', 'fecha_fin' => '', 'equipos' => [],
         ];
+
+        $equipos = model(EquipoModel::class)->disponibles();
 
         return view('prestamos/formulario', [
             // Si hubo errores, regresa lo que se había escrito
             'prestamo'   => session('anterior') ?? $vacio,
             'errores'    => session('errores') ?? [],
             'profesores' => model(UsuarioModel::class)->profesores(),
-            'equipos'    => model(EquipoModel::class)->disponibles(),
+            'equipos'    => $equipos,
+            'recientes'  => $this->equiposRecientes($equipos),
         ]);
     }
 
-        // Recibe el formulario, valida y guarda
+    // De los equipos disponibles, deja los de la cookie en el orden en que se consultaron
+    private function equiposRecientes(array $equipos): array
+    {
+        $recientes = [];
+
+        foreach (leerRecientes() as $id) {
+            foreach ($equipos as $equipo) {
+                if ((int) $equipo['id'] === $id) {
+                    $recientes[] = $equipo;
+                }
+            }
+        }
+
+        return $recientes;
+    }
+
+    // Recibe el formulario, valida y guarda
     public function crear(): RedirectResponse
     {
         $datos = $this->datosFormulario();
