@@ -9,6 +9,60 @@ use App\Models\UsuarioModel;
 
 class PrestamoService
 {
+    // Estados a los que se puede pasar desde cada estado
+    private array $transiciones = [
+        'solicitado' => ['aprobado', 'cancelado'],
+        'aprobado'   => ['entregado', 'cancelado'],
+    ];
+
+    // Cambia el estado de un préstamo, devuelve null si se pudo o el mensaje de error
+    public function cambiarEstado(int $id, string $nuevo): ?string
+    {
+        $db = db_connect();
+        $db->transException(true)->transStart();
+
+        // Se bloquea el préstamo para que dos operadores no lo cambien a la vez
+        $prestamos = model(PrestamoModel::class);
+        $actual    = $prestamos->estadoBloqueado($id);
+
+        $error = null;
+
+        if ($actual === null) {
+            $error = 'El préstamo no existe.';
+        } elseif (! in_array($nuevo, $this->transiciones[$actual] ?? [], true)) {
+            $error = 'Ese cambio de estado no está permitido.';
+        } elseif ($nuevo === 'entregado') {
+            $error = $this->revisarEntrega($id);
+        }
+
+        if ($error === null) {
+            $prestamos->cambiarEstado($id, $nuevo);
+        }
+
+        $db->transComplete();
+
+        return $error;
+    }
+
+    // Para entregar, los equipos tienen que seguir disponibles
+    private function revisarEntrega(int $id): ?string
+    {
+        $ids     = array_column(model(PrestamoModel::class)->equiposDe($id), 'id');
+        $equipos = model(EquipoModel::class)->bloquear($ids);
+
+        // Si llegan menos filas que ids, alguno fue eliminado
+        if (count($equipos) !== count($ids)) {
+            return 'Alguno de los equipos ya no existe.';
+        }
+
+        foreach ($equipos as $equipo) {
+            if ($equipo['estado'] !== 'disponible') {
+                return 'Alguno de los equipos ya no está disponible.';
+            }
+        }
+
+        return null;
+    }
     
     // Crea un préstamo, devuelve null si se guardó o el mensaje de error
     public function crear(array $datos, int $operadorId): ?string
