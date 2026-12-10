@@ -43,6 +43,13 @@ $routes->group('usuarios', ['filter' => 'rol:administrador'], static function ($
     $routes->post('(:num)/eliminar', 'UsuariosController::eliminar/$1', ['as' => 'usuarios.eliminar']);
 });
 
+//Rutas para préstamos solo para el operador
+$routes->group('prestamos', ['filter' => 'rol:operador'], static function ($routes) {
+    $routes->get('/', 'PrestamosController::index', ['as' => 'prestamos.index']);
+    $routes->get('nuevo', 'PrestamosController::nuevo', ['as' => 'prestamos.nuevo']);
+    $routes->post('/', 'PrestamosController::crear', ['as' => 'prestamos.crear']);
+});
+
 //Rutas para proveedores
 $routes->group('proveedores', ['filter' => 'rol:administrador'], static function ($routes) {
     $routes->get('/', 'ProveedoresController::index', ['as' => 'proveedores.index']);
