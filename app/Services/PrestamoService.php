@@ -9,6 +9,40 @@ use App\Models\UsuarioModel;
 
 class PrestamoService
 {
+    
+    // Crea un préstamo, devuelve null si se guardó o el mensaje de error
+    public function crear(array $datos, int $operadorId): ?string
+    {
+        $error = $this->revisarDatos($datos);
+
+        if ($error !== null) {
+            return $error;
+        }
+
+        // Quita los equipos repetidos
+        $equipoIds = array_unique($datos['equipos']);
+
+        $db = db_connect();
+        $db->transException(true)->transStart();
+
+        $error = $this->revisarEquipos($equipoIds, $datos['fecha_inicio'], $datos['fecha_fin']);
+
+        if ($error === null) {
+            $prestamos = model(PrestamoModel::class);
+            $prestamos->insert([
+                'usuario_id'   => $datos['profesor_id'],
+                'operador_id'  => $operadorId,
+                'fecha_inicio' => date('Y-m-d H:i:s', strtotime($datos['fecha_inicio'])),
+                'fecha_fin'    => date('Y-m-d H:i:s', strtotime($datos['fecha_fin'])),
+            ]);
+            $prestamos->agregarEquipos($prestamos->getInsertID(), $equipoIds);
+        }
+
+        $db->transComplete();
+
+        return $error;
+    }
+
     // Revisa el profesor y las fechas, devuelve null si están bien o el mensaje de error
     private function revisarDatos(array $datos): ?string {
         $profesores = model(UsuarioModel::class)->profesores();
