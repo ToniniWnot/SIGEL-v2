@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Models\EquipoModel;
 use App\Models\PrestamoModel;
 use App\Models\UsuarioModel;
+use App\Services\PrestamoService;
+use CodeIgniter\HTTP\RedirectResponse;
 
 class PrestamosController extends BaseController
 {
@@ -38,5 +40,58 @@ class PrestamosController extends BaseController
             'profesores' => model(UsuarioModel::class)->profesores(),
             'equipos'    => model(EquipoModel::class)->disponibles(),
         ]);
+    }
+
+        // Recibe el formulario, valida y guarda
+    public function crear(): RedirectResponse
+    {
+        $datos = $this->datosFormulario();
+
+        if (! $this->validateData($datos, 'prestamo')) {
+            return redirect()->route('prestamos.nuevo')
+                ->with('errores', $this->validator->getErrors())
+                ->with('anterior', $datos);
+        }
+
+        // El operador es quien tiene la sesión iniciada
+        $error = (new PrestamoService())->crear($datos, (int) auth()->id());
+
+        if ($error !== null) {
+            return redirect()->route('prestamos.nuevo')
+                ->with('error', $error)
+                ->with('anterior', $datos);
+        }
+
+        return redirect()->route('prestamos.index')->with('mensaje', 'Préstamo registrado.');
+    }
+
+    // Toma solo los campos esperados
+    private function datosFormulario(): array
+    {
+        $equipos = $this->request->getPost('equipos');
+
+        if (! is_array($equipos)) {
+            $equipos = [];
+        }
+
+        return [
+            'profesor_id'  => $this->textoDelFormulario('profesor_id'),
+            'fecha_inicio' => $this->textoDelFormulario('fecha_inicio'),
+            'fecha_fin'    => $this->textoDelFormulario('fecha_fin'),
+            // Solo se aceptan ids escritos como texto
+            'equipos'      => array_values(array_filter($equipos, 'is_string')),
+        ];
+    }
+
+    // Devuelve el campo sin espacios, o vacío si no llegó como texto
+    private function textoDelFormulario(string $campo): string
+    {
+        $valor = $this->request->getPost($campo);
+
+        if (is_string($valor)) {
+            return trim($valor);
+        }
+
+        return '';
     }
 }
