@@ -16,6 +16,10 @@ class EquipoImagenesController extends BaseController
     {
         $equipo = $this->buscarEquipoOFallar($equipoId);
 
+        // Consultar el equipo lo agrega a los recientes
+        helper('recientes');
+        registrarReciente($equipoId);
+
         return view('equipos/imagenes', [
             'equipo'   => $equipo,
             'imagenes' => model(EquipoImagenModel::class)->deEquipo($equipoId),
