@@ -7,6 +7,11 @@
     // Texto y color de cada estado
     $textos  = ['solicitado' => 'Solicitado', 'aprobado' => 'Aprobado', 'entregado' => 'Entregado', 'devuelto' => 'Devuelto', 'cancelado' => 'Cancelado'];
     $colores = ['solicitado' => 'secondary', 'aprobado' => 'info', 'entregado' => 'primary', 'devuelto' => 'success', 'cancelado' => 'danger'];
+    // Botones de cada estado: el texto y el color
+    $botones = [
+        'solicitado' => ['aprobar' => ['Aprobar', 'success'], 'cancelar' => ['Cancelar', 'danger']],
+        'aprobado'   => ['entregar' => ['Entregar', 'primary'], 'cancelar' => ['Cancelar', 'danger']],
+    ];
     ?>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -32,6 +37,7 @@
                         <th>Inicio</th>
                         <th>Fin</th>
                         <th>Estado</th>
+                        <th class="text-right">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,6 +52,15 @@
                                 <span class="badge badge-<?= esc($colores[$prestamo['estado']] ?? 'secondary') ?>">
                                     <?= esc($textos[$prestamo['estado']] ?? $prestamo['estado']) ?>
                                 </span>
+                            </td>
+                            <td class="text-right">
+                                <?php foreach ($botones[$prestamo['estado']] ?? [] as $accion => $boton): ?>
+                                    <form method="post" action="<?= url_to('prestamos.' . $accion, $prestamo['id']) ?>" class="d-inline"
+                                          <?= $accion === 'cancelar' ? "onsubmit=\"return confirm('¿Cancelar este préstamo?');\"" : '' ?>>
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-sm btn-outline-<?= $boton[1] ?>"><?= $boton[0] ?></button>
+                                    </form>
+                                <?php endforeach ?>
                             </td>
                         </tr>
                     <?php endforeach ?>
