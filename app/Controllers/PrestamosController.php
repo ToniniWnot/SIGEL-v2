@@ -86,6 +86,33 @@ class PrestamosController extends BaseController
         return redirect()->route('prestamos.index')->with('mensaje', 'Préstamo registrado.');
     }
 
+    public function aprobar(int $id): RedirectResponse
+    {
+        return $this->cambiarEstado($id, 'aprobado', 'Préstamo aprobado.');
+    }
+
+    public function entregar(int $id): RedirectResponse
+    {
+        return $this->cambiarEstado($id, 'entregado', 'Préstamo entregado.');
+    }
+
+    public function cancelar(int $id): RedirectResponse
+    {
+        return $this->cambiarEstado($id, 'cancelado', 'Préstamo cancelado.');
+    }
+
+    // Los tres cambios de estado pasan por aquí
+    private function cambiarEstado(int $id, string $estado, string $mensaje): RedirectResponse
+    {
+        $error = (new PrestamoService())->cambiarEstado($id, $estado);
+
+        if ($error !== null) {
+            return redirect()->route('prestamos.index')->with('error', $error);
+        }
+
+        return redirect()->route('prestamos.index')->with('mensaje', $mensaje);
+    }
+
     // Toma solo los campos esperados
     private function datosFormulario(): array
     {

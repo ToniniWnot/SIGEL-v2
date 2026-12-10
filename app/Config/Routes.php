@@ -48,6 +48,9 @@ $routes->group('prestamos', ['filter' => 'rol:operador'], static function ($rout
     $routes->get('/', 'PrestamosController::index', ['as' => 'prestamos.index']);
     $routes->get('nuevo', 'PrestamosController::nuevo', ['as' => 'prestamos.nuevo']);
     $routes->post('/', 'PrestamosController::crear', ['as' => 'prestamos.crear']);
+    $routes->post('(:num)/aprobar', 'PrestamosController::aprobar/$1', ['as' => 'prestamos.aprobar']);
+    $routes->post('(:num)/entregar', 'PrestamosController::entregar/$1', ['as' => 'prestamos.entregar']);
+    $routes->post('(:num)/cancelar', 'PrestamosController::cancelar/$1', ['as' => 'prestamos.cancelar']);
 });
 
 //Rutas para proveedores
