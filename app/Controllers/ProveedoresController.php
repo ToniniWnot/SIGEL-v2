@@ -50,7 +50,7 @@ class ProveedoresController extends BaseController
         return redirect()->route('proveedores.index')->with('mensaje', 'Proveedor creado.');
     }
 
-        // Muestra el formulario con los datos actuales
+    // Muestra el formulario con los datos actuales
     public function editar(int $id): string
     {
         $proveedor = $this->buscarOFallar($id);

@@ -5,6 +5,9 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index', ['filter' => 'auth']);
 
+//Bitácora, solo para consultar
+$routes->get('bitacora', 'BitacoraController::index', ['as' => 'bitacora.index', 'filter' => 'rol:administrador']);
+
 //Rutas para categorías
 $routes->group('categorias', ['filter' => 'rol:administrador'], static function ($routes) {
     $routes->get('', 'CategoriasController::index', ['as' => 'categorias.index']);

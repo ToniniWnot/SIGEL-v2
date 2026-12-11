@@ -4,8 +4,9 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
-class EquipoModel extends Model
+class EquipoModel extends ModeloConBitacora
 {
+    protected string $entidad = 'equipo';
     protected $table      = 'equipos';
     protected $primaryKey = 'id';
     protected $returnType = 'array';

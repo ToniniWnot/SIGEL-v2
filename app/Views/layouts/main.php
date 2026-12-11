@@ -19,6 +19,7 @@
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('categorias.index') ?>">Categorías</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('proveedores.index') ?>">Proveedores</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('equipos.index') ?>">Equipos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url_to('bitacora.index') ?>">Bitácora</a></li>
                 <?php endif ?>
                 <?php if (($rolActual ?? '') === 'operador'): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('equipos.index') ?>">Equipos</a></li>

@@ -173,6 +173,15 @@ class Validation extends BaseConfig
         ],
     ];
 
+    // Filtros de la bitácora: llegan por la URL y todos son opcionales
+    public array $filtrosBitacora = [
+        'entidad' => ['rules' => 'permit_empty|in_list[usuario,categoria,proveedor,equipo,equipo_imagen,prestamo]'],
+        'accion'  => ['rules' => 'permit_empty|in_list[crear,editar,eliminar]'],
+        'usuario' => ['rules' => 'permit_empty|is_natural_no_zero'],
+        'desde'   => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
+        'hasta'   => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
+    ];
+
     // Usuarios: crear y editar usan las mismas reglas
     public array $usuario = [
         // Solo viene al editar, hace falta para el {id} de is_unique
