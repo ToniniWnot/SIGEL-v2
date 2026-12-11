@@ -164,11 +164,11 @@ class Validation extends BaseConfig
         'imagen' => [
             'rules'  => 'uploaded[imagen]|max_size[imagen,2048]|ext_in[imagen,jpg,jpeg,png,webp]|mime_in[imagen,image/jpeg,image/png,image/webp]|is_image[imagen]',
             'errors' => [
-                'uploaded' => 'Elige una imagen válida (máximo 2 MB).',
-                'max_size' => 'La imagen no puede pasar de 2 MB.',
-                'ext_in'   => 'Solo se permiten imágenes jpg, jpeg, png o webp.',
-                'mime_in'  => 'El contenido del archivo no es una imagen jpg, png o webp.',
-                'is_image' => 'El archivo no es una imagen.',
+            'uploaded' => 'Elige una imagen válida (máximo 2 MB).',
+            'max_size' => 'La imagen no puede pasar de 2 MB.',
+            'ext_in'   => 'Solo se permiten imágenes jpg, jpeg, png o webp.',
+            'mime_in'  => 'El contenido del archivo no es una imagen jpg, png o webp.',
+            'is_image' => 'El archivo no es una imagen.',
             ],
         ],
     ];
