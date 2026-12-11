@@ -17,4 +17,10 @@ class EquipoImagenModel extends ModeloConBitacora
     {
         return $this->where('equipo_id', $equipoId)->findAll();
     }
+
+    // Cuántas imágenes tiene un equipo
+    public function cuantasDe(int $equipoId): int
+    {
+        return $this->where('equipo_id', $equipoId)->countAllResults();
+    }
 }

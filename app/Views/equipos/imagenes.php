@@ -3,6 +3,11 @@
 <?= $this->section('titulo') ?>Imágenes de <?= esc($equipo['codigo']) ?><?= $this->endSection() ?>
 
 <?= $this->section('contenido') ?>
+    <?php
+    // Solo el administrador sube y elimina imágenes
+    $esAdmin = $rolActual === 'administrador';
+    ?>
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="mb-0"><?= esc($equipo['codigo']) ?></h2>
         <a href="<?= url_to('equipos.index') ?>" class="btn btn-secondary">Volver</a>
@@ -24,30 +29,34 @@
                     <div class="card h-100">
                         <img src="<?= url_to('imagenes.ver', $imagen['id']) ?>" class="card-img-top"
                              alt="Imagen de <?= esc($equipo['codigo']) ?>" style="object-fit: cover; height: 160px;">
-                        <div class="card-footer p-1 text-center">
-                            <form method="post" action="<?= url_to('imagenes.eliminar', $imagen['id']) ?>"
-                                  onsubmit="return confirm('¿Eliminar esta imagen?');">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                            </form>
-                        </div>
+                        <?php if ($esAdmin): ?>
+                            <div class="card-footer p-1 text-center">
+                                <form method="post" action="<?= url_to('imagenes.eliminar', $imagen['id']) ?>"
+                                      onsubmit="return confirm('¿Eliminar esta imagen?');">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </div>
+                        <?php endif ?>
                     </div>
                 </div>
             <?php endforeach ?>
         </div>
     <?php endif ?>
 
-    <div class="card mt-3">
-        <div class="card-body">
-            <form method="post" action="<?= url_to('equipos.imagenes.subir', $equipo['id']) ?>" enctype="multipart/form-data">
-                <?= csrf_field() ?>
-                <div class="form-group">
-                    <label for="imagen">Agregar imagen</label>
-                    <input type="file" class="form-control-file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
-                    <small class="form-text text-muted">JPG, PNG o WEBP, máximo 2 MB cada una y hasta 5 por equipo.</small>
-                </div>
-                <button type="submit" class="btn btn-primary">Subir</button>
-            </form>
+    <?php if ($esAdmin): ?>
+        <div class="card mt-3">
+            <div class="card-body">
+                <form method="post" action="<?= url_to('equipos.imagenes.subir', $equipo['id']) ?>" enctype="multipart/form-data">
+                    <?= csrf_field() ?>
+                    <div class="form-group">
+                        <label for="imagen">Agregar imagen</label>
+                        <input type="file" class="form-control-file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp" required>
+                        <small class="form-text text-muted">JPG, PNG o WEBP, máximo 2 MB cada una y hasta 5 por equipo.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Subir</button>
+                </form>
+            </div>
         </div>
-    </div>
+    <?php endif ?>
 <?= $this->endSection() ?>
