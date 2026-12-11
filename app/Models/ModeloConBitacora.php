@@ -22,7 +22,8 @@ class ModeloConBitacora extends Model
 
     protected function guardarAntes(array $datos): array
     {
-        // Al editar y eliminar, el id llega dentro de un arreglo
+        // Al editar y eliminar, el id llega dentro de un arreglo.
+        // Se asume un solo id: update($id, ...) y delete($id), como en todo el proyecto
         $this->antes = $this->filaActual((int) $datos['id'][0]);
 
         return $datos;

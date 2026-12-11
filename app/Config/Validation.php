@@ -182,7 +182,6 @@ class Validation extends BaseConfig
         'hasta'   => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
     ];
 
-
     // Usuarios: crear y editar usan las mismas reglas
     public array $usuario = [
         // Solo viene al editar, hace falta para el {id} de is_unique
