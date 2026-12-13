@@ -7,6 +7,7 @@ use App\Models\EquipoModel;
 use App\Models\PrestamoModel;
 use App\Models\UsuarioModel;
 use App\Models\BitacoraModel;
+use App\Models\ConfiguracionModel;
 
 class PrestamoService
 {
@@ -142,6 +143,13 @@ class PrestamoService
 
         // Quita los equipos repetidos
         $equipoIds = array_unique($datos['equipos']);
+        
+        // Regla 11: un préstamo no puede llevar más de N equipos
+        $maximo = model(ConfiguracionModel::class)->maxEquiposPrestamo();
+
+        if (count($equipoIds) > $maximo) {
+            return "Un préstamo no puede llevar más de $maximo equipo(s).";
+        }
 
         $db = db_connect();
         $db->transException(true)->transStart();
