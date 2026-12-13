@@ -107,4 +107,13 @@ class PrestamoModel extends Model
 
         $this->db->table('prestamo_detalle')->insertBatch($filas);
     }
+
+    // Anota cómo regresó un equipo del préstamo
+    public function registrarDevolucion(int $prestamoId, int $equipoId, string $condicion): void
+    {
+        $this->db->table('prestamo_detalle')
+            ->where('prestamo_id', $prestamoId)
+            ->where('equipo_id', $equipoId)
+            ->update(['fecha_devolucion' => date('Y-m-d H:i:s'), 'condicion_devolucion' => $condicion]);
+    }
 }

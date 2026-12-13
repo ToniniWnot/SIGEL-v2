@@ -230,4 +230,57 @@ class Validation extends BaseConfig
             ],
         ],
     ];
+
+    // Reglas de formato para crear un préstamo
+    public array $prestamo = [
+        'profesor_id' => [
+            'rules'  => 'required|is_natural_no_zero',
+            'errors' => [
+                'required'           => 'Debes elegir un profesor.',
+                'is_natural_no_zero' => 'El profesor no es válido.',
+            ],
+        ],
+        'fecha_inicio' => [
+            'rules'  => 'required|valid_date[Y-m-d\TH:i]',
+            'errors' => [
+                'required'   => 'La fecha de inicio es obligatoria.',
+                'valid_date' => 'La fecha de inicio no es válida.',
+            ],
+        ],
+        'fecha_fin' => [
+            'rules'  => 'required|valid_date[Y-m-d\TH:i]',
+            'errors' => [
+                'required'   => 'La fecha de devolución es obligatoria.',
+                'valid_date' => 'La fecha de devolución no es válida.',
+            ],
+        ],
+        'equipos' => [
+            'rules'  => 'required',
+            'errors' => [
+                'required' => 'Debes elegir al menos un equipo.',
+            ],
+        ],
+        'equipos.*' => [
+            'rules'  => 'if_exist|is_natural_no_zero',
+            'errors' => [
+                'is_natural_no_zero' => 'Hay un equipo que no es válido.',
+            ],
+        ],
+    ];
+
+    // Devolución, la condición de cada equipo
+    public array $devolucion = [
+        'condicion' => [
+            'rules'  => 'required',
+            'errors' => [
+                'required' => 'Debes indicar la condición de cada equipo.',
+            ],
+        ],
+        'condicion.*' => [
+            'rules'  => 'in_list[bueno,danado]',
+            'errors' => [
+                'in_list' => 'La condición de cada equipo debe ser bueno o dañado.',
+            ],
+        ],
+    ];
 }
