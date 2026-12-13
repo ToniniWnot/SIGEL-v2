@@ -7,6 +7,7 @@ use App\Models\PrestamoModel;
 use App\Models\UsuarioModel;
 use App\Services\PrestamoService;
 use CodeIgniter\HTTP\RedirectResponse;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class PrestamosController extends BaseController
 {
@@ -99,6 +100,53 @@ class PrestamosController extends BaseController
     public function cancelar(int $id): RedirectResponse
     {
         return $this->cambiarEstado($id, 'cancelado', 'Préstamo cancelado.');
+    }
+
+    // Muestra el formulario para indicar cómo regresó cada equipo
+    public function devolver(int $id): string|RedirectResponse
+    {
+        $modelo   = model(PrestamoModel::class);
+        $prestamo = $modelo->conProfesor($id);
+
+        if ($prestamo === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        if ($prestamo['estado'] !== 'entregado') {
+            return redirect()->route('prestamos.index')
+                ->with('error', 'Solo se pueden devolver los préstamos entregados.');
+        }
+
+        return view('prestamos/devolver', [
+            'prestamo' => $prestamo,
+            'equipos'  => $modelo->equiposDe($id),
+        ]);
+    }
+
+    // Valida las condiciones y se las pasa al servicio
+    public function registrarDevolucion(int $id): RedirectResponse
+    {
+        $condiciones = $this->request->getPost('condicion');
+
+        if (! is_array($condiciones)) {
+            $condiciones = [];
+        }
+
+        // Solo se aceptan condiciones escritas como texto
+        $condiciones = array_filter($condiciones, 'is_string');
+
+        if (! $this->validateData(['condicion' => $condiciones], 'devolucion')) {
+            return redirect()->route('prestamos.devolver', [$id])
+                ->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $error = (new PrestamoService())->devolver($id, $condiciones);
+
+        if ($error !== null) {
+            return redirect()->route('prestamos.index')->with('error', $error);
+        }
+
+        return redirect()->route('prestamos.index')->with('mensaje', 'Devolución registrada.');
     }
 
     // Los tres cambios de estado pasan por aquí
