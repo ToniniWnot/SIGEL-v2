@@ -15,12 +15,16 @@ class ProveedoresController extends BaseController
         $buscar = $this->request->getGet('buscar');
         $buscar = is_string($buscar) ? trim($buscar) : '';
 
+        // Cuántos por página: el filtro ya dejó un valor válido en la cookie
+        $porPagina = (int) $this->request->getCookie('per_page_proveedores');
+
         $modelo = model(ProveedorModel::class);
 
         return view('proveedores/index', [
-            'proveedores' => $modelo->buscar($buscar),
+            'proveedores' => $modelo->buscar($buscar, $porPagina),
             'paginador'   => $modelo->pager,
             'buscar'      => $buscar,
+            'porPagina'   => $porPagina,
         ]);
     }
 

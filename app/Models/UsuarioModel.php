@@ -24,8 +24,8 @@ class UsuarioModel extends ShieldUserModel
         ];
     }
 
-    //Lista usuarios con rol y correo, paginacion (10)
-    public function buscar(string $texto): array {
+    //Lista usuarios con rol y correo, paginacion (cuántos por página lo decide el controlador)
+    public function buscar(string $texto, int $porPagina): array {
 
     // El correo está en auth_identities y el nombre del rol en roles
         $this->asArray()
@@ -41,7 +41,7 @@ class UsuarioModel extends ShieldUserModel
                 ->groupEnd();
         }
 
-        return $this->orderBy('users.nombre')->orderBy('users.id')->paginate(10);
+        return $this->orderBy('users.nombre')->orderBy('users.id')->paginate($porPagina);
     }
 
     // Crea el usuario. Shield guarda el correo y la contraseña en auth_identities

@@ -17,12 +17,16 @@ class EquiposController extends BaseController
         $buscar = $this->request->getGet('buscar');
         $buscar = is_string($buscar) ? trim($buscar) : '';
 
+        // Cuántos por página: el filtro ya dejó un valor válido en la cookie
+        $porPagina = (int) $this->request->getCookie('per_page_equipos');
+
         $modelo = model(EquipoModel::class);
 
         return view('equipos/index', [
-            'equipos'   => $modelo->conCategoria($buscar),
+            'equipos'   => $modelo->conCategoria($buscar, $porPagina),
             'paginador' => $modelo->pager,
             'buscar'    => $buscar,
+            'porPagina' => $porPagina,
         ]);
     }
 

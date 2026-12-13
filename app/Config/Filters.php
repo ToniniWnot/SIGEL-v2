@@ -14,6 +14,7 @@ use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
 use App\Filters\AuthFilter;
 use App\Filters\RolFilter;
+use App\Filters\PorPaginaFilter;
 
 class Filters extends BaseFilters
 {
@@ -38,6 +39,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'auth'          => AuthFilter::class,
         'rol'           => RolFilter::class,
+        'porpagina'     => PorPaginaFilter::class,
     ];
 
     /**
@@ -79,10 +81,12 @@ class Filters extends BaseFilters
             // 'honeypot',
             'csrf',
             // 'invalidchars',
+            'porpagina',
         ],
         'after' => [
             // 'honeypot',
             // 'secureheaders',
+            'porpagina',
         ],
     ];
 
