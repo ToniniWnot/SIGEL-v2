@@ -61,6 +61,9 @@
                                         <button type="submit" class="btn btn-sm btn-outline-<?= $boton[1] ?>"><?= $boton[0] ?></button>
                                     </form>
                                 <?php endforeach ?>
+                                <?php if ($prestamo['estado'] === 'entregado'): ?>
+                                    <a href="<?= url_to('prestamos.devolver', $prestamo['id']) ?>" class="btn btn-sm btn-outline-success">Devolver</a>
+                                <?php endif ?>
                             </td>
                         </tr>
                     <?php endforeach ?>
