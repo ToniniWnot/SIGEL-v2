@@ -70,4 +70,12 @@ class EquipoModel extends ModeloConBitacora
             [$ids]
         )->getResultArray();
     }
+
+    // Un equipo con el nombre de su categoría y sus días máximos de préstamo (null si no existe)
+    public function ficha(int $id): ?array
+    {
+        return $this->select('equipos.*, categorias.nombre AS categoria, categorias.dias_max_prestamo')
+            ->join('categorias', 'categorias.id = equipos.categoria_id')
+            ->find($id);
+    }
 }
