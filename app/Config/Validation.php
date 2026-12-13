@@ -267,4 +267,20 @@ class Validation extends BaseConfig
             ],
         ],
     ];
+
+    // Devolución, la condición de cada equipo
+    public array $devolucion = [
+        'condicion' => [
+            'rules'  => 'required',
+            'errors' => [
+                'required' => 'Debes indicar la condición de cada equipo.',
+            ],
+        ],
+        'condicion.*' => [
+            'rules'  => 'in_list[bueno,danado]',
+            'errors' => [
+                'in_list' => 'La condición de cada equipo debe ser bueno o dañado.',
+            ],
+        ],
+    ];
 }
