@@ -60,11 +60,17 @@ class UsuarioModel extends ShieldUserModel
         }
 
         $this->save($usuario);
+
+        $id = $this->getInsertID();
+        model(BitacoraModel::class)->registrar('crear', 'usuario', $id, null, $this->paraFormulario($id));
     }
 
     // Actualiza el usuario. Si la contraseña viene vacía, se deja la que tenía
     public function actualizarUsuario(int $id, array $datos, bool $esProfesor): void
     {
+        // Cómo estaba, para la bitácora
+        $antes = $this->paraFormulario($id);
+
         $usuario = $this->findById($id);
 
         $usuario->nombre = $datos['nombre'];
@@ -96,6 +102,8 @@ class UsuarioModel extends ShieldUserModel
         if ($cambiaClave) {
             model(RememberModel::class)->purgeRememberTokens($usuario);
         }
+
+        model(BitacoraModel::class)->registrar('editar', 'usuario', $id, $antes, $this->paraFormulario($id));
     }
 
     // Los datos del usuario para llenar el formulario de editar, o null si no existe
@@ -119,11 +127,14 @@ class UsuarioModel extends ShieldUserModel
     // Elimina el usuario (borrado lógico) y sus cookies de "Recordarme"
     public function eliminarUsuario(int $id): void
     {
+        $antes   = $this->paraFormulario($id);
         $usuario = $this->findById($id);
 
         $this->delete($id);
 
         model(RememberModel::class)->purgeRememberTokens($usuario);
+
+        model(BitacoraModel::class)->registrar('eliminar', 'usuario', $id, $antes);
     }
 
     // Profesores activos que pueden recibir un préstamo

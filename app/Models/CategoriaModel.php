@@ -4,8 +4,9 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
-class CategoriaModel extends Model
+class CategoriaModel extends ModeloConBitacora
 {
+    protected string $entidad = 'categoria';
     protected $table = 'categorias';
     protected $returnType = 'array';
 

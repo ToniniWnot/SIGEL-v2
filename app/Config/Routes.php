@@ -5,6 +5,9 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index', ['filter' => 'auth']);
 
+//Bitácora, solo para consultar
+$routes->get('bitacora', 'BitacoraController::index', ['as' => 'bitacora.index', 'filter' => 'rol:administrador']);
+
 //Rutas para categorías
 $routes->group('categorias', ['filter' => 'rol:administrador'], static function ($routes) {
     $routes->get('', 'CategoriasController::index', ['as' => 'categorias.index']);
@@ -15,21 +18,23 @@ $routes->group('categorias', ['filter' => 'rol:administrador'], static function 
     $routes->post('(:num)/eliminar', 'CategoriasController::eliminar/$1', ['as' => 'categorias.eliminar']);
 });
 
-//Rutas para equipos
+//Rutas para equipos e imágenes que también puede consultar el operador
+$routes->get('equipos', 'EquiposController::index', ['as' => 'equipos.index', 'filter' => 'rol:administrador,operador']);
+$routes->get('equipos/(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes', 'filter' => 'rol:administrador,operador']);
+$routes->get('imagenes/(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver', 'filter' => 'rol:administrador,operador']);
+
+//Rutas para equipos (solo administrador)
 $routes->group('equipos', ['filter' => 'rol:administrador'], static function ($routes) {
-    $routes->get('/', 'EquiposController::index', ['as' => 'equipos.index']);
     $routes->get('nuevo', 'EquiposController::nuevo', ['as' => 'equipos.nuevo']);
     $routes->post('/', 'EquiposController::crear', ['as' => 'equipos.crear']);
     $routes->get('(:num)/editar', 'EquiposController::editar/$1', ['as' => 'equipos.editar']);
     $routes->post('(:num)', 'EquiposController::actualizar/$1', ['as' => 'equipos.actualizar']);
     $routes->post('(:num)/eliminar', 'EquiposController::eliminar/$1', ['as' => 'equipos.eliminar']);
-    $routes->get('(:num)/imagenes', 'EquipoImagenesController::index/$1', ['as' => 'equipos.imagenes']);
     $routes->post('(:num)/imagenes', 'EquipoImagenesController::subir/$1', ['as' => 'equipos.imagenes.subir']);
 });
 
-//Rutas para imágenes de equipos
+//Rutas para imágenes de equipos (solo administrador)
 $routes->group('imagenes', ['filter' => 'rol:administrador'], static function ($routes) {
-    $routes->get('(:num)', 'EquipoImagenesController::ver/$1', ['as' => 'imagenes.ver']);
     $routes->post('(:num)/eliminar', 'EquipoImagenesController::eliminar/$1', ['as' => 'imagenes.eliminar']);
 });
 
