@@ -21,7 +21,14 @@
 
     <form method="get" action="<?= url_to('equipos.index') ?>" class="form-inline mb-3">
         <input type="text" name="buscar" class="form-control mr-2" value="<?= esc($buscar) ?>" placeholder="Buscar por código, nombre o categoría" maxlength="100" size="35">
-        <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+        <button type="submit" class="btn btn-outline-secondary mr-3">Buscar</button>
+
+        <label for="per_page" class="mr-2">Por página</label>
+        <select name="per_page" id="per_page" class="form-control" onchange="this.form.submit()">
+            <?php foreach ([5, 10, 20, 50] as $opcion): ?>
+                <option value="<?= $opcion ?>"<?php if ($opcion === $porPagina): ?> selected<?php endif ?>><?= $opcion ?></option>
+            <?php endforeach ?>
+        </select>
     </form>
 
     <?php if ($equipos === []): ?>

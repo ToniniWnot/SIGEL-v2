@@ -89,10 +89,10 @@ class EquipoImagenesController extends BaseController
             ->setBody(file_get_contents($ruta));
     }
 
-    // Responde 404 si el equipo no existe o está eliminado
+    // Responde 404 si el equipo no existe o está eliminado; devuelve la ficha completa
     private function buscarEquipoOFallar(int $id): array
     {
-        $equipo = model(EquipoModel::class)->find($id);
+        $equipo = model(EquipoModel::class)->ficha($id);
 
         if ($equipo === null) {
             throw PageNotFoundException::forPageNotFound();

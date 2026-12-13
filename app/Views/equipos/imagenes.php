@@ -4,6 +4,10 @@
 
 <?= $this->section('contenido') ?>
     <?php
+    // Texto y color de cada estado, como en la lista de equipos
+    $textos  = ['disponible' => 'Disponible', 'mantenimiento' => 'En mantenimiento', 'danado' => 'Dañado'];
+    $colores = ['disponible' => 'success', 'mantenimiento' => 'warning', 'danado' => 'danger'];
+    
     // Solo el administrador sube y elimina imágenes
     $esAdmin = $rolActual === 'administrador';
     ?>
@@ -14,6 +18,13 @@
     </div>
 
     <p><strong>Nombre:</strong> <?= esc($equipo['nombre']) ?></p>
+    <p><strong>Categoría:</strong> <?= esc($equipo['categoria']) ?> (máximo <?= esc($equipo['dias_max_prestamo']) ?> días de préstamo)</p>
+    <p>
+        <strong>Estado:</strong>
+        <span class="badge badge-<?= $colores[$equipo['estado']] ?? 'secondary' ?>">
+            <?= esc($textos[$equipo['estado']] ?? $equipo['estado']) ?>
+        </span>
+    </p>
 
     <?php foreach ($errores as $error): ?>
         <div class="alert alert-danger"><?= esc($error) ?></div>
