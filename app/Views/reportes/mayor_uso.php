@@ -5,6 +5,11 @@
 <?= $this->section('contenido') ?>
     <h2 class="mb-3">Equipos de mayor uso</h2>
 
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link active" href="<?= url_to('reportes.uso') ?>">Mayor uso</a></li>
+        <li class="nav-item"><a class="nav-link" href="<?= url_to('reportes.reservas') ?>">Reservas por usuario</a></li>
+    </ul>
+
     <?php if ($error !== ''): ?>
         <div class="alert alert-danger"><?= esc($error) ?></div>
     <?php endif ?>
