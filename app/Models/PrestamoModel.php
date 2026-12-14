@@ -65,6 +65,25 @@ class PrestamoModel extends Model
             ->orderBy('equipos.codigo');
     }
 
+    // Equipos reservados en el plazo, si el usuario es 0 salen todos
+    public function reservasPorUsuario(string $desde, string $hasta, int $usuarioId): static
+    {
+        $this->select('users.nombre AS profesor, equipos.codigo, equipos.nombre AS equipo,
+                       prestamos.fecha_inicio, prestamos.fecha_fin, prestamos.estado')
+            ->join('users', 'users.id = prestamos.usuario_id')
+            ->join('prestamo_detalle', 'prestamo_detalle.prestamo_id = prestamos.id')
+            ->join('equipos', 'equipos.id = prestamo_detalle.equipo_id')
+            ->where('prestamos.estado !=', 'cancelado')
+            ->where('prestamos.fecha_inicio >=', $desde . ' 00:00:00')
+            ->where('prestamos.fecha_inicio <=', $hasta . ' 23:59:59');
+
+        if ($usuarioId > 0) {
+            $this->where('prestamos.usuario_id', $usuarioId);
+        }
+
+        return $this->orderBy('users.nombre')->orderBy('prestamos.fecha_inicio')->orderBy('equipos.codigo');
+    }
+
     // Un préstamo con el nombre del profe, para la pantalla de detalle
     public function conProfesor(int $id): ?array {
         return $this->select('prestamos.*, users.nombre AS profesor')

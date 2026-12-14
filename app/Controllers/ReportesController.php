@@ -3,6 +3,8 @@
 namespace App\Controllers;
 
 use App\Models\PrestamoModel;
+use App\Models\UsuarioModel;
+use CodeIgniter\Database\ResultInterface;
 
 class ReportesController extends BaseController
 {
@@ -36,39 +38,102 @@ class ReportesController extends BaseController
         ]);
     }
 
-    // Descarga el reporte en CSV escribiendo fila por fila
+    // Descarga el reporte de mayor uso en CSV
     public function csvMayorUso(): void
     {
         [$desde, $hasta] = $this->plazo();
-        $resultado = model(PrestamoModel::class)->mayorUso($desde, $hasta)->get();
 
+        $this->enviarCsv(
+            'mayor_uso_' . $desde . '_' . $hasta . '.csv',
+            ['Código', 'Nombre', 'Categoría', 'Solicitudes'],
+            model(PrestamoModel::class)->mayorUso($desde, $hasta)->get()
+        );
+    }
+
+    // Escribe el CSV fila por fila, lo usan los dos reportes
+    private function enviarCsv(string $archivo, array $titulos, ResultInterface $resultado): void
+    {
         // Se vacía el búfer para que cada fila salga directo
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
 
         header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="mayor_uso_' . $desde . '_' . $hasta . '.csv"');
+        header('Content-Disposition: attachment; filename="' . $archivo . '"');
 
         $salida = fopen('php://output', 'w');
         // Marca para que Excel lea bien las tildes
         fwrite($salida, "\xEF\xBB\xBF");
-        fputcsv($salida, ['Código', 'Nombre', 'Categoría', 'Solicitudes'], ',', '"', '');
+        fputcsv($salida, $titulos, ',', '"', '');
 
         while ($fila = $resultado->getUnbufferedRow('array')) {
-            fputcsv($salida, [
-                $this->paraCsv($fila['codigo']),
-                $this->paraCsv($fila['nombre']),
-                $this->paraCsv($fila['categoria']),
-                $fila['solicitudes'],
-            ], ',', '"', '');
+            $valores = [];
+
+            foreach ($fila as $valor) {
+                $valores[] = $this->paraCsv((string) $valor);
+            }
+
+            fputcsv($salida, $valores, ',', '"', '');
         }
 
         fclose($salida);
         exit;
     }
 
-    // Lee el plazo de la URL; sin fechas se usan los últimos 30 días
+    // Reservas por usuario, paginado
+    public function reservas(): string
+    {
+        [$desde, $hasta, $error] = $this->plazo();
+
+        $usuarioId = $this->usuarioElegido();
+        $porPagina = (int) $this->request->getCookie('per_page_reportes');
+        $modelo    = model(PrestamoModel::class);
+
+        return view('reportes/reservas', [
+            'reservas'  => $modelo->reservasPorUsuario($desde, $hasta, $usuarioId)->paginate($porPagina),
+            'paginador' => $modelo->pager,
+            'usuarios'  => model(UsuarioModel::class)->profesores(),
+            'usuarioId' => $usuarioId,
+            'porPagina' => $porPagina,
+            'desde'     => $desde,
+            'hasta'     => $hasta,
+            'error'     => $error,
+        ]);
+    }
+
+    // Todas las reservas filtradas, para imprimirlas
+    public function imprimirReservas(): string
+    {
+        [$desde, $hasta] = $this->plazo();
+
+        return view('reportes/imprimir_reservas', [
+            'reservas' => model(PrestamoModel::class)->reservasPorUsuario($desde, $hasta, $this->usuarioElegido())->findAll(),
+            'desde'    => $desde,
+            'hasta'    => $hasta,
+        ]);
+    }
+
+    // Descarga las reservas en CSV
+    public function csvReservas(): void
+    {
+        [$desde, $hasta] = $this->plazo();
+
+        $this->enviarCsv(
+            'reservas_' . $desde . '_' . $hasta . '.csv',
+            ['Usuario', 'Código', 'Equipo', 'Inicio', 'Fin', 'Estado'],
+            model(PrestamoModel::class)->reservasPorUsuario($desde, $hasta, $this->usuarioElegido())->get()
+        );
+    }
+
+    // El usuario del filtro o 0 para todos
+    private function usuarioElegido(): int
+    {
+        $usuario = $this->request->getGet('usuario');
+
+        return is_string($usuario) && ctype_digit($usuario) ? (int) $usuario : 0;
+    }
+
+    // Lee el plazo de la URL, sin fechas se usan los últimos 30 días
     private function plazo(): array
     {
         $desde = $this->request->getGet('desde');
