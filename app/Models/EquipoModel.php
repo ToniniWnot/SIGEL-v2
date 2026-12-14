@@ -78,4 +78,14 @@ class EquipoModel extends ModeloConBitacora
             ->join('categorias', 'categorias.id = equipos.categoria_id')
             ->find($id);
     }
+
+    // Equipos para el calendario: todos, o solo los de una categoría
+    public function paraCalendario(int $categoriaId): array
+    {
+        if ($categoriaId > 0) {
+            $this->where('categoria_id', $categoriaId);
+        }
+
+        return $this->orderBy('codigo')->findAll();
+    }
 }

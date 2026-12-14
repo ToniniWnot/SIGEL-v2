@@ -36,6 +36,19 @@ class PrestamosController extends BaseController
             'profesor_id' => '', 'fecha_inicio' => '', 'fecha_fin' => '', 'equipos' => [],
         ];
 
+        // Desde el calendario llegan el equipo y la fecha por la URL
+        $equipo = $this->request->getGet('equipo');
+        $fecha  = $this->request->getGet('fecha');
+
+        if (is_string($equipo) && ctype_digit($equipo)) {
+            $vacio['equipos'] = [$equipo];
+        }
+
+        if (is_string($fecha) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
+            $vacio['fecha_inicio'] = $fecha . 'T08:00';
+            $vacio['fecha_fin']    = $fecha . 'T17:00';
+        }
+
         $equipos = model(EquipoModel::class)->disponibles();
 
         return view('prestamos/formulario', [

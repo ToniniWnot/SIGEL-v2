@@ -96,6 +96,19 @@ class PrestamoModel extends Model
         return $total > 0;
     }
 
+    // Reservas activas que tocan el rango de fechas pedido
+    public function reservasEntre(string $desde, string $hasta): array
+    {
+        return $this->db->table('prestamo_detalle')
+            ->select('prestamo_detalle.equipo_id, prestamos.fecha_inicio, prestamos.fecha_fin')
+            ->join('prestamos', 'prestamos.id = prestamo_detalle.prestamo_id')
+            ->whereIn('prestamos.estado', ['solicitado', 'aprobado', 'entregado'])
+            ->where('prestamos.fecha_inicio <', $hasta)
+            ->where('prestamos.fecha_fin >', $desde)
+            ->get()
+            ->getResultArray();
+    }
+
     // Guarda los equipos de un préstamo recién creado
     public function agregarEquipos(int $prestamoId, array $equipoIds): void
     {
