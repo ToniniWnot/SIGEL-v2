@@ -148,4 +148,12 @@ class UsuarioModel extends ShieldUserModel
             ->orderBy('users.nombre')
             ->findAll();
     }
+
+    // Guarda los intentos fallidos y hasta cuándo queda bloqueada la cuenta
+    public function guardarIntentos(int $id, int $intentos, ?string $bloqueadoHasta): void
+    {
+        $this->db->table('users')
+            ->where('id', $id)
+            ->update(['intentos_fallidos' => $intentos, 'bloqueado_hasta' => $bloqueadoHasta]);
+    }
 }
