@@ -181,6 +181,12 @@ class Validation extends BaseConfig
         'desde'   => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
         'hasta'   => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
     ];
+    
+    // Filtros del calendario: llegan por la URL y los dos son opcionales
+    public array $filtrosCalendario = [
+        'semana'    => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
+        'categoria' => ['rules' => 'permit_empty|is_natural'],
+    ];
 
     // Usuarios: crear y editar usan las mismas reglas
     public array $usuario = [

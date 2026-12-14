@@ -8,6 +8,9 @@ $routes->get('/', 'Home::index', ['filter' => 'auth']);
 //Bitácora, solo para consultar
 $routes->get('bitacora', 'BitacoraController::index', ['as' => 'bitacora.index', 'filter' => 'rol:administrador']);
 
+//Calendario: lo consultan el administrador y el operador
+$routes->get('calendario', 'CalendarioController::index', ['as' => 'calendario.index', 'filter' => 'rol:administrador,operador']);
+
 //Rutas para categorías
 $routes->group('categorias', ['filter' => 'rol:administrador'], static function ($routes) {
     $routes->get('', 'CategoriasController::index', ['as' => 'categorias.index']);
