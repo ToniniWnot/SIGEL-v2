@@ -14,6 +14,7 @@
         <?php if (auth()->loggedIn()): ?>
             <ul class="navbar-nav mr-auto">
                 <li class="nav-item"><a class="nav-link" href="<?= site_url('/') ?>">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= url_to('calendario.index') ?>">Calendario</a></li>
                 <?php if (($rolActual ?? '') === 'operador'): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('prestamos.index') ?>">Préstamos</a></li>
                 <?php endif ?>
