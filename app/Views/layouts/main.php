@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand navbar-dark bg-dark mb-4 d-print-none">
         <a class="navbar-brand" href="<?= site_url('/') ?>">SIGEL</a>
 
         <?php if (auth()->loggedIn()): ?>
@@ -23,6 +23,7 @@
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('proveedores.index') ?>">Proveedores</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('equipos.index') ?>">Equipos</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('bitacora.index') ?>">Bitácora</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= url_to('reportes.uso') ?>">Reportes</a></li>
                 <?php endif ?>
                 <?php if (($rolActual ?? '') === 'operador'): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= url_to('equipos.index') ?>">Equipos</a></li>
