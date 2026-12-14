@@ -20,7 +20,7 @@ class PrestamoModel extends Model
     ];
 
     // Lista de préstamos con el nombre del profesor y sus equipos, 10 por página
-    public function lista(string $texto): array {
+    public function lista(string $texto, int $porPagina): array {
         $this->select('prestamos.id, prestamos.estado, prestamos.fecha_inicio, prestamos.fecha_fin, users.nombre AS profesor');
 
         $this->select("(SELECT GROUP_CONCAT(equipos.codigo ORDER BY equipos.codigo SEPARATOR ', ')
@@ -47,7 +47,7 @@ class PrestamoModel extends Model
                 ->groupEnd();
         }
 
-        return $this->orderBy('prestamos.id', 'DESC')->paginate(10);
+        return $this->orderBy('prestamos.id', 'DESC')->paginate($porPagina);
     }
 
     // Equipos con más solicitudes en el plazo, sin contar las canceladas

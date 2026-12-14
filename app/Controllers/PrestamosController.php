@@ -18,12 +18,14 @@ class PrestamosController extends BaseController
         $buscar = $this->request->getGet('buscar');
         $buscar = is_string($buscar) ? trim($buscar) : '';
 
-        $modelo = model(PrestamoModel::class);
+        $porPagina = (int) $this->request->getCookie('per_page_prestamos');
+        $modelo    = model(PrestamoModel::class);
 
         return view('prestamos/index', [
-            'prestamos' => $modelo->lista($buscar),
+            'prestamos' => $modelo->lista($buscar, $porPagina),
             'paginador' => $modelo->pager,
             'buscar'    => $buscar,
+            'porPagina' => $porPagina,
         ]);
     }
 
