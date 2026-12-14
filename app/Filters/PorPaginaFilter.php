@@ -10,7 +10,7 @@ class PorPaginaFilter implements FilterInterface
 {
     // Valores permitidos y módulos que usan el selector
     private array $permitidos = ['5', '10', '20', '50'];
-    private array $modulos    = ['categorias', 'proveedores', 'equipos', 'usuarios', 'prestamos', 'bitacora'];
+    private array $modulos    = ['categorias', 'proveedores', 'equipos', 'usuarios', 'prestamos', 'bitacora', 'reportes'];
 
     // Antes de la petición: decide cuántos registros por página
     public function before(RequestInterface $request, $arguments = null)

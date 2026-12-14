@@ -70,5 +70,11 @@ $routes->group('proveedores', ['filter' => 'rol:administrador'], static function
     $routes->post('(:num)/eliminar', 'ProveedoresController::eliminar/$1', ['as' => 'proveedores.eliminar']);
 });
 
+//Rutas para reportes
+$routes->group('reportes', ['filter' => 'rol:administrador'], static function ($routes) {
+    $routes->get('mayor-uso', 'ReportesController::mayorUso', ['as' => 'reportes.uso']);
+    $routes->get('mayor-uso/imprimir', 'ReportesController::imprimirMayorUso', ['as' => 'reportes.uso.imprimir']);
+    $routes->get('mayor-uso/csv', 'ReportesController::csvMayorUso', ['as' => 'reportes.uso.csv']);
+});
 
 service('auth')->routes($routes);
