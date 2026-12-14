@@ -143,6 +143,16 @@ class PrestamoModel extends Model
             ->getResultArray();
     }
 
+    // Préstamos entregados cuya fecha de devolución ya pasó
+    public function vencidos(string $ahora): array
+    {
+        return $this->select('prestamos.id, prestamos.fecha_fin, users.nombre AS profesor')
+            ->join('users', 'users.id = prestamos.usuario_id')
+            ->where('prestamos.estado', 'entregado')
+            ->where('prestamos.fecha_fin <', $ahora)
+            ->findAll();
+    }
+
     // Guarda los equipos de un préstamo recién creado
     public function agregarEquipos(int $prestamoId, array $equipoIds): void
     {
