@@ -8,6 +8,7 @@ use App\Models\PrestamoModel;
 use App\Models\UsuarioModel;
 use App\Models\BitacoraModel;
 use App\Models\ConfiguracionModel;
+use CodeIgniter\Events\Events;
 
 class PrestamoService
 {
@@ -60,6 +61,7 @@ class PrestamoService
 
         $error   = null;
         $equipos = [];
+        $danados = [];
 
         if ($actual === null) {
             $error = 'El préstamo no existe.';
@@ -78,6 +80,7 @@ class PrestamoService
                 // Un equipo dañado deja de poder prestarse
                 if ($condicion === 'danado') {
                     model(EquipoModel::class)->update($equipo['id'], ['estado' => 'danado']);
+                    $danados[] = $equipo['codigo'];
                 }
             }
 
@@ -93,6 +96,11 @@ class PrestamoService
 
         $db->transComplete();
 
+        // El evento se dispara cuando la devolución ya quedó guardada
+        if ($error === null && $danados !== []) {
+            Events::trigger('equipo_danado', $id, $danados);
+        }
+        
         return $error;
     }
 

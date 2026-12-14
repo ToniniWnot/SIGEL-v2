@@ -55,3 +55,10 @@ Events::on('pre_system', static function (): void {
         }
     }
 });
+
+// Devolver un equipo dañado deja un aviso en la cola
+Events::on('equipo_danado', static function (int $prestamoId, array $codigos): void {
+    service('queue')->push('avisos', 'aviso', [
+        'mensaje' => 'Préstamo #' . $prestamoId . ': se devolvió dañado ' . implode(', ', $codigos) . '.',
+    ]);
+});
