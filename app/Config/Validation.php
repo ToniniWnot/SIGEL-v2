@@ -289,4 +289,10 @@ class Validation extends BaseConfig
             ],
         ],
     ];
+
+    // Reportes, el plazo es opcional, pero si viene tiene que ser una fecha
+    public array $reporte = [
+        'desde' => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
+        'hasta' => ['rules' => 'permit_empty|valid_date[Y-m-d]'],
+    ];
 }

@@ -14,5 +14,6 @@ class DatabaseSeeder extends Seeder
         // Los usuarios necesitan que los roles ya existan
         $this->call('UsuariosSeeder');
         $this->call('CatalogoSeeder');
+        $this->call('PrestamosSeeder');
     }
 }
