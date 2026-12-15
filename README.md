@@ -1,69 +1,185 @@
-# CodeIgniter 4 Application Starter
+# SIGEL v2
 
-## What is CodeIgniter?
+Sistema de préstamo de equipos de laboratorio. Proyecto 2 de ISW-613, hecho por Anthony y Stacy.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+Usa CodeIgniter 4, CodeIgniter Shield (solo para autenticar), las librerías oficiales de cola y tareas programadas, y MariaDB.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Requisitos
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- PHP 8.2 o superior con las extensiones `intl`, `mbstring`, `mysqli` y `fileinfo`
+- MariaDB 10.4 o superior (la de XAMPP sirve)
+- Composer y Git
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+Para revisar las extensiones de PHP:
 
-## Installation & updates
+```bash
+php -m
+```
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+**Windows con XAMPP:** si falta `intl`, hay que quitar el `;` a la línea `extension=intl` del `php.ini`.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+**Mac:** el PHP de XAMPP no trae `intl`. Se usa el de Homebrew y de XAMPP solo la base de datos.
 
-## Setup
+## Instalación
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+### 1. Descargar el proyecto e instalar las librerías
 
-## Important Change with index.php
+```bash
+git clone https://github.com/ToniniWnot/SIGEL-v2.git
+```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+```bash
+cd SIGEL-v2
+```
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+```bash
+composer install
+```
 
-**Please** read the user guide for a better explanation of how CI4 works!
+### 2. Crear la base de datos
 
-## Repository Management
+Con MariaDB encendida, se ejecuta en phpMyAdmin o en la consola de MySQL:
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+```sql
+CREATE DATABASE sigel_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+### 3. Configurar el archivo `.env`
 
-## Server Requirements
+Se copia el archivo `env` con el nombre `.env`. En Mac o Linux:
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+```bash
+cp env .env
+```
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+En Windows:
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+```bash
+copy env .env
+```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+En `.env` se agregan estas líneas, con el usuario y la contraseña de la base de datos propia:
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+```ini
+CI_ENVIRONMENT = development
+
+app.baseURL = 'http://localhost:8080/'
+app.indexPage = ''
+
+database.default.hostname = 127.0.0.1
+database.default.database = sigel_v2
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+
+### 4. Crear las tablas y cargar los datos de prueba
+
+El `--all` es necesario porque también crea las tablas de Shield y de la cola.
+
+```bash
+php spark migrate --all
+```
+
+```bash
+php spark db:seed DatabaseSeeder
+```
+
+### 5. Iniciar el servidor
+
+```bash
+php spark serve
+```
+
+El sistema queda en <http://localhost:8080>. Si se usa Apache, la raíz del sitio debe ser la carpeta `public/`.
+
+## Usuarios de prueba
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@sigel.local` | `Admin123` |
+| Operador | `operador@sigel.local` | `Operador123` |
+
+Los profesores (`ana.mora@sigel.local` y `luis.rojas@sigel.local`) no inician sesión: solo se les registran préstamos.
+
+## Qué hace cada rol
+
+| Módulo | Administrador | Operador |
+|---|---|---|
+| Usuarios, categorías y proveedores | Sí | No |
+| Equipos e imágenes | Crear, editar y eliminar | Solo consultar |
+| Préstamos y devoluciones | No | Sí |
+| Calendario | Sí | Sí |
+| Reportes y bitácora | Sí | No |
+
+## Reglas principales
+
+- Un préstamo pasa por solicitado, aprobado, entregado y devuelto. También se puede cancelar antes de entregarlo.
+- Al devolver se anota si cada equipo volvió bueno o dañado.
+- Un préstamo tiene un máximo de equipos (5). El valor está en la tabla `configuracion`, con la clave `max_equipos_prestamo`.
+- Con 3 intentos fallidos la cuenta se bloquea 2 minutos.
+- La sesión se cierra tras 30 minutos sin actividad, salvo que se haya marcado «Recordarme».
+
+## Cola y tarea programada
+
+Hay dos cosas que ponen avisos en la cola `avisos`:
+
+- Devolver un equipo dañado (evento `equipo_danado`).
+- El comando que revisa los préstamos vencidos.
+
+Como no hay servidor de correo, cada aviso se escribe en `writable/logs/log-AAAA-MM-DD.log`. Se ve con `CI_ENVIRONMENT = development`.
+
+### Trabajador de la cola
+
+En una consola aparte se deja corriendo:
+
+```bash
+php spark queue:work avisos
+```
+
+Para procesar solo lo pendiente y salir:
+
+```bash
+php spark queue:work avisos --stop-when-empty
+```
+
+Se usa un solo trabajador, porque MariaDB 10.4 no soporta `SKIP LOCKED` (está en `app/Config/Queue.php`).
+
+### Tarea programada
+
+Todos los días a las 7:00 a. m. se buscan los préstamos entregados cuya fecha final ya pasó. Para probarlo a cualquier hora:
+
+```bash
+php spark prestamos:vencidos
+```
+
+Con los datos de prueba el préstamo entregado vence dos días después de cargarlos, así que antes de eso el comando responde 0.
+
+Para que corra sola en Mac o Linux, se agrega esta línea con `crontab -e`, cambiando la ruta:
+
+```cron
+* * * * * cd /ruta/SIGEL-v2 && php spark tasks:run >> /dev/null 2>&1
+```
+
+En Windows se crea una tarea en el Programador de tareas que ejecute `php spark tasks:run` cada minuto, dentro de la carpeta del proyecto.
+
+## Cómo probar un aviso
+
+1. Entrar como operador y abrir Préstamos.
+2. En el préstamo entregado, usar la opción de devolver y marcar el equipo como dañado.
+3. Ejecutar `php spark queue:work avisos --stop-when-empty`.
+4. Abrir el log del día en `writable/logs/` y buscar `AVISO:`.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `app/Controllers` | Reciben la petición y deciden qué vista mostrar |
+| `app/Services` | Reglas de negocio |
+| `app/Models` | Consultas a la base de datos |
+| `app/Views` | Pantallas |
+| `app/Filters` | Revisión de sesión, rol y registros por página |
+| `app/Database` | Migraciones y datos de prueba |
+| `app/Commands` y `app/Jobs` | Tarea programada y trabajo de la cola |
+| `docs` | Bitácora de decisiones y diagramas |
