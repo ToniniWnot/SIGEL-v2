@@ -83,4 +83,8 @@ $routes->group('reportes', ['filter' => 'rol:administrador'], static function ($
     $routes->get('reservas/csv', 'ReportesController::csvReservas', ['as' => 'reportes.reservas.csv']);
 });
 
-service('auth')->routes($routes);
+// El inicio de sesión usa nuestro controlador, que agrega el bloqueo por intentos
+$routes->get('login', 'LoginController::loginView', ['as' => 'login']);
+$routes->post('login', 'LoginController::loginAction');
+
+service('auth')->routes($routes, ['except' => ['login']]);

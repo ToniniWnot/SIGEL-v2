@@ -15,6 +15,7 @@ use CodeIgniter\Filters\SecureHeaders;
 use App\Filters\AuthFilter;
 use App\Filters\RolFilter;
 use App\Filters\PorPaginaFilter;
+use App\Filters\SesionFilter;
 
 class Filters extends BaseFilters
 {
@@ -40,6 +41,7 @@ class Filters extends BaseFilters
         'auth'          => AuthFilter::class,
         'rol'           => RolFilter::class,
         'porpagina'     => PorPaginaFilter::class,
+        'sesion'        => SesionFilter::class,
     ];
 
     /**
@@ -82,6 +84,7 @@ class Filters extends BaseFilters
             'csrf',
             // 'invalidchars',
             'porpagina',
+            'sesion',
         ],
         'after' => [
             // 'honeypot',
