@@ -46,33 +46,19 @@ CREATE DATABASE sigel_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 ### 3. Configurar el archivo `.env`
 
-Se copia el archivo `env` con el nombre `.env`. En Mac o Linux:
+Se copia `.env.example` con el nombre `.env`. En Mac o Linux:
 
 ```bash
-cp env .env
+cp .env.example .env
 ```
 
 En Windows:
 
 ```bash
-copy env .env
+copy .env.example .env
 ```
 
-En `.env` se agregan estas líneas, con el usuario y la contraseña de la base de datos propia:
-
-```ini
-CI_ENVIRONMENT = development
-
-app.baseURL = 'http://localhost:8080/'
-app.indexPage = ''
-
-database.default.hostname = 127.0.0.1
-database.default.database = sigel_v2
-database.default.username = root
-database.default.password =
-database.default.DBDriver = MySQLi
-database.default.port = 3306
-```
+El ejemplo ya trae la conexión de XAMPP: usuario `root` sin contraseña y base `sigel_v2`. Si la base de datos propia es distinta, se cambian esas líneas en `.env`.
 
 ### 4. Crear las tablas y cargar los datos de prueba
 
